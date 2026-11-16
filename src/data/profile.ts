@@ -53,7 +53,7 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       },
       {
         label: "Email",
-        url: "mailto:deepsingh245@gmail.com",
+        url: "mailto:simrandeep.dev@gmail.com",
         kind: "email",
       },
       {
@@ -67,7 +67,7 @@ export const portfolioKnowledge: ChatbotKnowledge = {
   experience: [
     {
       role: "SDE",
-      company: "Unthinkable Solutions",
+      company: "Daffodils Software Pvt. Ltd.",
       period: "2024 - Present",
       description:
         "Developing scalable web applications using React, Next.js, and Node.js. Focused on performance optimization and modern UI architecture.",
