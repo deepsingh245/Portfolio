@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { portfolioKnowledge } from "@/data/profile";
 import { trimChatHistory } from "@/lib/chatbot";
 import { cn } from "@/lib/utils";
-import { speakText, stopSpeaking } from "@/lib/audio";
+import { prepareSpeech, speakText, stopSpeaking } from "@/lib/audio";
 import SpokenText from "./SpokenText";
 import type { ChatMessage, ChatResponseBody } from "@/types/chat";
 
@@ -51,14 +51,17 @@ const PortfolioChatbot = () => {
     }
   });
   const listRef = useRef<HTMLDivElement>(null);
+  const isMutedRef = useRef(isMuted);
 
   useEffect(() => {
+    prepareSpeech();
     return () => {
       stopSpeaking();
     };
   }, []);
 
   useEffect(() => {
+    isMutedRef.current = isMuted;
     try {
       localStorage.setItem("chatbot-muted", JSON.stringify(isMuted));
     } catch (e) {
@@ -122,38 +125,36 @@ const PortfolioChatbot = () => {
         );
       }
 
-      setMessages((current) => {
-        const newMessages = [
-          ...current,
-          {
-            role: "assistant",
-            content: payload.reply!,
-            citations: payload.citations,
-          },
-        ];
-        
-        // Trigger speech for the new message if not muted
-        if (!isMuted) {
-          const messageIndex = newMessages.length - 1;
-          setSpeakingMessageIndex(messageIndex);
-          setIsSpeaking(true);
-          setCurrentCharIndex(0);
-          
-          speakText(
-            payload.reply!,
-            (event) => {
-              setCurrentCharIndex(event.charIndex);
-            },
-            () => {
-              setIsSpeaking(false);
-              setSpeakingMessageIndex(null);
-              setCurrentCharIndex(-1);
-            }
-          );
+      const newMessages: DisplayMessage[] = [
+        ...nextMessages,
+        {
+          role: "assistant",
+          content: payload.reply,
+          citations: payload.citations,
+        },
+      ];
+      setMessages(newMessages);
+
+      // Speech is a side effect, so start it once after updating the reply.
+      if (!isMutedRef.current) {
+        const messageIndex = newMessages.length - 1;
+        setSpeakingMessageIndex(messageIndex);
+        setIsSpeaking(true);
+        setCurrentCharIndex(0);
+        const utterance = speakText(
+          payload.reply,
+          (event) => setCurrentCharIndex(event.charIndex),
+          () => {
+            setIsSpeaking(false);
+            setSpeakingMessageIndex(null);
+            setCurrentCharIndex(-1);
+          }
+        );
+        if (!utterance) {
+          setIsSpeaking(false);
+          setSpeakingMessageIndex(null);
         }
-        
-        return newMessages;
-      });
+      }
       setSuggestedQuestions(
         payload.suggestedQuestions?.length
           ? payload.suggestedQuestions
@@ -375,7 +376,7 @@ const PortfolioChatbot = () => {
                                   setSpeakingMessageIndex(index);
                                   setIsSpeaking(true);
                                   setCurrentCharIndex(0);
-                                  speakText(
+                                  const utterance = speakText(
                                     message.content,
                                     (event) => {
                                       setCurrentCharIndex(event.charIndex);
@@ -386,6 +387,10 @@ const PortfolioChatbot = () => {
                                       setCurrentCharIndex(-1);
                                     }
                                   );
+                                  if (!utterance) {
+                                    setIsSpeaking(false);
+                                    setSpeakingMessageIndex(null);
+                                  }
                                 }
                               }}
                               className="rounded-full p-1 hover:bg-primary/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer"

@@ -1,7 +1,7 @@
 "use client";
 
 import { FileDown, HomeIcon, MailIcon, PencilIcon } from "lucide-react";
-import React from "react";
+import React, { useEffect } from "react";
 
 import GitHubIcon from "@/assets/icons/GithubIcon";
 import LinkedInIcon from "@/assets/icons/LinkedInIcon";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/tooltip";
 import { portfolioKnowledge } from "@/data/profile";
 import { cn } from "@/lib/utils";
+import { prepareHoverSound } from "@/lib/audio";
 
 export type IconProps = React.SVGProps<SVGSVGElement>;
 
@@ -34,6 +35,10 @@ const socialIconMap = {
 } as const;
 
 const DockLayout: React.FC = () => {
+  useEffect(() => {
+    prepareHoverSound();
+  }, []);
+
   return (
     <div className="flex flex-col items-center justify-center fixed bottom-0 left-0 right-0 m-4 z-50">
       <TooltipProvider>

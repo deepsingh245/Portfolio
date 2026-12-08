@@ -29,6 +29,7 @@ describe('Audio Utilities', () => {
         exponentialRampToValueAtTime: vi.fn(),
       },
       connect: vi.fn(),
+      disconnect: vi.fn(),
       start: vi.fn(),
       stop: vi.fn(),
     };
@@ -39,6 +40,7 @@ describe('Audio Utilities', () => {
         exponentialRampToValueAtTime: vi.fn(),
       },
       connect: vi.fn(),
+      disconnect: vi.fn(),
     };
 
     mockAudioContext = {
@@ -46,6 +48,8 @@ describe('Audio Utilities', () => {
       createOscillator: vi.fn(() => mockOscillator),
       createGain: vi.fn(() => mockGainNode),
       destination: {},
+      state: 'running',
+      resume: vi.fn().mockResolvedValue(undefined),
       close: vi.fn().mockResolvedValue(undefined),
     };
 
@@ -60,6 +64,7 @@ describe('Audio Utilities', () => {
     window.speechSynthesis = {
       speak: mockSpeak,
       cancel: mockCancel,
+      getVoices: vi.fn(() => []),
     } as any;
 
     window.SpeechSynthesisUtterance = MockSpeechSynthesisUtterance as any;
@@ -85,13 +90,12 @@ describe('Audio Utilities', () => {
       expect(mockOscillator.stop).toHaveBeenCalled();
     });
 
-    it('cleans up AudioContext after a delay', () => {
-      vi.useFakeTimers();
+    it('reuses one AudioContext across icon hovers', () => {
       playHoverSound();
-
+      playHoverSound();
+      expect(window.AudioContext).toHaveBeenCalledTimes(1);
+      expect(mockAudioContext.createOscillator).toHaveBeenCalledTimes(2);
       expect(mockAudioContext.close).not.toHaveBeenCalled();
-      vi.advanceTimersByTime(100);
-      expect(mockAudioContext.close).toHaveBeenCalled();
     });
   });
 
@@ -103,8 +107,14 @@ describe('Audio Utilities', () => {
 
       speakText(text, onBoundary, onEnd);
 
-      expect(mockCancel).toHaveBeenCalled();
+      expect(mockCancel).not.toHaveBeenCalled();
       expect(mockSpeak).toHaveBeenCalled();
+    });
+
+    it('cancels an active utterance before replacing it', () => {
+      (window.speechSynthesis as any).speaking = true;
+      speakText('Next reply');
+      expect(mockCancel).toHaveBeenCalledOnce();
     });
   });
 

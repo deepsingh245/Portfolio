@@ -128,7 +128,7 @@ const DockIcon = ({
   return (
     <motion.div
       ref={ref}
-      onMouseEnter={playHoverSound}
+      onMouseEnter={() => requestAnimationFrame(playHoverSound)}
       style={{ width: scaleSize, height: scaleSize, padding }}
       className={cn(
         "flex aspect-square cursor-pointer items-center justify-center rounded-full",

@@ -124,7 +124,6 @@ export function ParticleText({ text }: ParticleTextProps) {
       if (!textContext) return;
 
       const bottomSpace = Number.parseFloat(getComputedStyle(interactionSurface).paddingBottom) || 0;
-      const textY = height - 8;
       const fontFamily = getComputedStyle(container).fontFamily;
       let fontSize = Math.min(360, width * 0.32);
       textContext.textAlign = "center";
@@ -135,6 +134,8 @@ export function ParticleText({ text }: ParticleTextProps) {
         fontSize -= 2;
       } while (fontSize > 20);
 
+      // Keep roughly three quarters of the word above the bottom edge.
+      const textY = height - fontSize * 0.22;
       textContext.fillText(text, width / 2, textY);
       const pixels = textContext.getImageData(0, 0, width, height).data;
       particles = [];
