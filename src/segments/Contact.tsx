@@ -1,4 +1,3 @@
-import { RetroGrid } from "@/components/magicui/retro-grid";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -52,11 +51,7 @@ const Contact = () => {
   };
 
   return (
-    <Card className="border-x-0 border-t-0 relative bg-background overflow-hidden">
-      <div className="absolute inset-0 z-0">
-        <RetroGrid />
-      </div>
-      
+    <Card className="relative overflow-hidden border-x-0 border-y-0">
       <div className="p-8 md:p-12 relative z-10 w-full">
         <div className="flex items-center gap-3 mb-12">
            <p className="font-extrabold text-lg inter">Contact</p>
