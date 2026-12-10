@@ -3,6 +3,8 @@ import { ReactNode } from "react";
 
 export interface Project {
   name: string;
+  category: string;
+  featured: boolean;
   description: string;
   longDescription?: string;
   timeline?: string;
@@ -22,7 +24,7 @@ export interface Project {
   };
   background: ReactNode;
   Icon: React.ElementType;
-  className: string;
-  showButtonText: boolean;
+  className?: string;
   images?: string[]; 
+  featuredFor: string[];
 }

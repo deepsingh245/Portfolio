@@ -106,6 +106,7 @@ export function ParticleText({ text }: ParticleTextProps) {
         setShowCanvas(false);
         return;
       }
+      if (!visible || document.hidden) return;
 
       const bounds = container.getBoundingClientRect();
       width = Math.round(bounds.width);
@@ -166,10 +167,11 @@ export function ParticleText({ text }: ParticleTextProps) {
         }
       }
 
-      if (particles.length > 12000) {
+      const particleLimit = Math.min(12000, Math.max(4500, Math.round(width * 12)));
+      if (particles.length > particleLimit) {
         const dense = particles;
-        particles = Array.from({ length: 12000 }, (_, index) =>
-          dense[Math.floor((index * dense.length) / 12000)],
+        particles = Array.from({ length: particleLimit }, (_, index) =>
+          dense[Math.floor((index * dense.length) / particleLimit)],
         );
       }
 
@@ -224,6 +226,7 @@ export function ParticleText({ text }: ParticleTextProps) {
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!visible || document.hidden) return;
       const bounds = container.getBoundingClientRect();
       if (
         event.clientX < bounds.left ||
@@ -247,7 +250,8 @@ export function ParticleText({ text }: ParticleTextProps) {
         cancelAnimationFrame(frame);
         frame = 0;
       } else {
-        wake();
+        if (particles.length) wake();
+        else rebuild();
       }
     };
     const onMotionChange = () => {
@@ -269,26 +273,26 @@ export function ParticleText({ text }: ParticleTextProps) {
         frame = 0;
         pointer.active = false;
       } else {
-        wake();
+        rebuild();
       }
     });
     intersectionObserver.observe(container);
     const themeObserver = new MutationObserver(() => {
       ink = color();
-      draw();
+      if (visible) draw();
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class"],
     });
-    window.addEventListener("pointermove", onPointerMove, true);
+    window.addEventListener("pointermove", onPointerMove, { capture: true, passive: true });
     window.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("pointerup", onPointerLeave);
     window.addEventListener("pointercancel", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibilityChange);
     reducedMotion.addEventListener("change", onMotionChange);
     rebuild();
-    document.fonts.ready.then(rebuild);
+    if (document.fonts.status !== "loaded") document.fonts.ready.then(rebuild);
 
     return () => {
       destroyed = true;
@@ -308,17 +312,18 @@ export function ParticleText({ text }: ParticleTextProps) {
   return (
     <section
       ref={containerRef}
+      aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 bottom-0 h-[clamp(380px,50vw,560px)] overflow-hidden font-['Inter',sans-serif] text-foreground"
     >
-      <h2
+      <p
         className={
           showCanvas
             ? "sr-only"
-            : "absolute -bottom-8 inset-x-0 px-4 text-center text-[clamp(2rem,9vw,8rem)] font-black tracking-tight md:-bottom-12"
+            : "absolute -bottom-8 inset-x-0 whitespace-nowrap px-4 text-center text-[clamp(3rem,16vw,12rem)] font-black tracking-tight md:-bottom-12"
         }
       >
         {text}
-      </h2>
+      </p>
       <canvas
         ref={canvasRef}
         aria-hidden="true"

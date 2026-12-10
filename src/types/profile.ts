@@ -38,6 +38,8 @@ export interface ExperienceEntry {
 
 export interface ProfileProject {
   name: string;
+  category: string;
+  featured: boolean;
   description: string;
   longDescription: string;
   timeline: string | null;

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { cn } from "@/lib/utils";
 
 interface SpokenTextProps {
@@ -60,4 +60,4 @@ const SpokenText: React.FC<SpokenTextProps> = ({
   );
 };
 
-export default SpokenText;
+export default React.memo(SpokenText);

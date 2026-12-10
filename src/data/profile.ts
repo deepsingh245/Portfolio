@@ -148,6 +148,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
   projects: [
     {
       name: "Kryvex",
+      category: "Web application",
+      featured: true,
       description:
         "Kryvex is a privacy-focused digital vault designed to securely organize passwords, credentials, documents, and sensitive personal information across devices.",
       longDescription:
@@ -172,6 +174,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       ],
     }, {
       name: "LinkedLoom",
+      category: "SaaS",
+      featured: true,
       description:
         "LinkedLoom is an AI-powered social media management SaaS that helps creators and professionals generate, schedule, and publish content through automated workflows.",
       longDescription:
@@ -206,6 +210,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
     },
     {
       name: "MonWin",
+      category: "Desktop utility",
+      featured: true,
       description:
         "MonWin is a lightweight Windows desktop utility that brings real-time CPU, RAM, and GPU monitoring directly to the Windows taskbar.",
       longDescription:
@@ -228,6 +234,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       ],
     }, {
       name: "Billety",
+      category: "Business software",
+      featured: true,
       description:
         "Billety is a smart and easy-to-use billing software that helps businesses create invoices, track payments, and manage customers effortlessly across desktop and mobile.",
       longDescription:
@@ -252,6 +260,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       ],
     }, {
       name: "Client Trace - NPM",
+      category: "Developer tool",
+      featured: false,
       description:
         "NPM package for tracking client IP addresses and user agents.",
       longDescription:
@@ -269,6 +279,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       ],
     }, {
       name: "CSSGrid Playground",
+      category: "Developer tool",
+      featured: false,
       description:
         "Interactive CSS Grid playground where users can build grids by clicking controls and see changes instantly.",
       longDescription:
@@ -287,6 +299,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
     },
     {
       name: "Attendify: Smart Attendance System",
+      category: "Web application",
+      featured: false,
       description:
         "A smart attendance system using face recognition to automatically identify students and mark attendance.",
       longDescription:
@@ -304,6 +318,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       ],
     }, {
       name: "Hukumnama",
+      category: "Web application",
+      featured: false,
       description:
         "Hukumnama AI is an AI-powered Sikh scripture app that delivers the daily Hukumnama with translations, voice playback, quotes, and social sharing templates — powered by Gemini 2.5.",
       longDescription:
@@ -404,7 +420,3 @@ export const portfolioKnowledge: ChatbotKnowledge = {
     "What roles is Simrandeep best suited for?",
   ],
 };
-
-export const allSkillNames = portfolioKnowledge.skillCategories.flatMap((category) =>
-  category.skills.map((skill) => skill.name)
-);

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowUp,
   Bot,
@@ -31,13 +31,12 @@ type DisplayMessage = ChatMessage & {
 const starterQuestions = portfolioKnowledge.faqSeeds.slice(0, 4);
 
 const PortfolioChatbot = () => {
+  const reducedMotion = useReducedMotion() === true;
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [suggestedQuestions, setSuggestedQuestions] =
-    useState<string[]>(starterQuestions);
   const [lastUserMessage, setLastUserMessage] = useState<string | null>(null);
   const [currentCharIndex, setCurrentCharIndex] = useState(-1);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -51,14 +50,41 @@ const PortfolioChatbot = () => {
     }
   });
   const listRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const isMutedRef = useRef(isMuted);
 
+  const closeChat = useCallback(() => {
+    setIsOpen(false);
+    stopSpeaking();
+    setIsSpeaking(false);
+    setSpeakingMessageIndex(null);
+    setCurrentCharIndex(-1);
+    requestAnimationFrame(() => triggerRef.current?.querySelector("button")?.focus());
+  }, []);
+
   useEffect(() => {
-    prepareSpeech();
+    if (!isOpen) return;
+    const frame = requestAnimationFrame(() => inputRef.current?.focus());
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
+        event.preventDefault();
+        closeChat();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, closeChat]);
+
+  useEffect(() => {
+    if (isOpen) prepareSpeech();
     return () => {
       stopSpeaking();
     };
-  }, []);
+  }, [isOpen]);
 
   useEffect(() => {
     isMutedRef.current = isMuted;
@@ -155,15 +181,11 @@ const PortfolioChatbot = () => {
           setSpeakingMessageIndex(null);
         }
       }
-      setSuggestedQuestions(
-        payload.suggestedQuestions?.length
-          ? payload.suggestedQuestions
-          : starterQuestions
-      );
-    } catch (requestError: any) {
+    } catch (requestError: unknown) {
       setError(
-        requestError?.message ||
-          "The portfolio assistant is unavailable right now."
+        requestError instanceof Error
+          ? requestError.message
+          : "The portfolio assistant is unavailable right now."
       );
     } finally {
       setIsLoading(false);
@@ -182,69 +204,47 @@ const PortfolioChatbot = () => {
 
   return (
     <>
-      <motion.div
-        className="fixed bottom-24 right-4 md:bottom-6 md:right-6 z-[60]"
-        animate={{
-          scale: isOpen ? 1.03 : 1,
-          y: isOpen ? -4 : 0,
-        }}
-        transition={{ type: "spring", stiffness: 260, damping: 18 }}
+      <div
+        ref={triggerRef}
+        className="fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] right-4 lg:bottom-6 lg:right-6 z-[60]"
       >
         <Button
-          onClick={() => setIsOpen((open) => !open)}
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls="portfolio-chat-panel"
+          onClick={() => isOpen ? closeChat() : setIsOpen(true)}
           className={cn(
             "h-14 rounded-full px-5 shadow-2xl border backdrop-blur-md",
-            "transition-[background-color,border-color,box-shadow] duration-300",
+            "transition-[background-color,border-color,box-shadow] duration-[var(--studio-duration)]",
             isOpen
               ? "border-primary/40 bg-primary text-primary-foreground shadow-[0_18px_45px_rgba(99,102,241,0.35)]"
               : "border-primary/20 bg-background/95 text-foreground hover:bg-background"
           )}
         >
-          <motion.div
-            className="flex items-center gap-2"
-            initial={false}
-            animate={{ rotate: isOpen ? 180 : 0 }}
-            transition={{ type: "spring", stiffness: 260, damping: 18 }}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={isOpen ? "close" : "open"}
-                initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
-                animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
-                transition={{ duration: 0.18 }}
-                className="flex items-center justify-center"
-              >
-                {isOpen ? (
-                  <Orbit className="w-5 h-5" />
-                ) : (
-                  <MessageCircleMore className="w-5 h-5" />
-                )}
-              </motion.span>
-            </AnimatePresence>
-          </motion.div>
-          <motion.span
-            className="font-semibold"
-            animate={{ x: isOpen ? 2 : 0 }}
-            transition={{ type: "spring", stiffness: 260, damping: 18 }}
-          >
+          <span className="flex items-center gap-2" aria-hidden="true">
+            {isOpen ? <Orbit className="size-5" /> : <MessageCircleMore className="size-5" />}
+          </span>
+          <span className="font-semibold">
             {isOpen ? "Close chat" : "Ask about Me"}
-          </motion.span>
+          </span>
         </Button>
-      </motion.div>
+      </div>
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed z-[70] left-4 right-4 bottom-40 md:left-auto md:right-6 md:bottom-24 md:w-[26rem]"
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.99 }}
+            transition={{ duration: reducedMotion ? 0.12 : 0.26, ease: [0.22, 1, 0.36, 1] }}
+            id="portfolio-chat-panel"
+            role="region"
+            aria-label="Ask about Me chat"
+            className="fixed z-[70] left-4 right-4 bottom-[calc(env(safe-area-inset-bottom)+10rem)] md:left-auto md:right-6 md:w-[26rem] lg:bottom-24"
           >
-            <Card className="flex h-[min(78vh,42rem)] flex-col overflow-hidden border border-border/70 bg-background/95 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.35)] rounded-lg">
+            <Card className="flex h-[min(70dvh,42rem)] max-h-[calc(100dvh-11rem)] flex-col overflow-hidden border border-border/70 bg-background/95 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.35)] rounded-lg lg:h-[min(78dvh,42rem)] lg:max-h-[calc(100dvh-7rem)]">
               <div className="shrink-0 border-b border-border/70 p-4 bg-gradient-to-r from-primary/10 via-background to-background">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start justify-between gap-2">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
                       <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/15 text-primary">
@@ -256,25 +256,13 @@ const PortfolioChatbot = () => {
                         </p>
                       </div>
                     </div>
-                    {/* <div className="flex flex-wrap gap-2">
-                      {portfolioKnowledge.identity.focusAreas
-                        .slice(0, 3)
-                        .map((area) => (
-                          <Badge
-                            key={area}
-                            variant="secondary"
-                            className="text-[10px] tracking-wide"
-                          >
-                            {area}
-                          </Badge>
-                        ))}
-                    </div> */}
                   </div>
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="rounded-full h-8 w-8 hover:bg-primary/10 text-muted-foreground hover:text-foreground"
+                      aria-label={isMuted ? "Unmute AI voice" : "Mute AI voice"}
+                      className="rounded-full size-11 hover:bg-primary/10 text-muted-foreground hover:text-foreground"
                       onClick={() => setIsMuted((prev: boolean) => !prev)}
                       title={isMuted ? "Unmute AI voice" : "Mute AI voice"}
                     >
@@ -287,14 +275,9 @@ const PortfolioChatbot = () => {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="rounded-full h-8 w-8"
-                      onClick={() => {
-                        setIsOpen(false);
-                        stopSpeaking();
-                        setIsSpeaking(false);
-                        setSpeakingMessageIndex(null);
-                        setCurrentCharIndex(-1);
-                      }}
+                      aria-label="Close chat"
+                      className="rounded-full size-11"
+                      onClick={closeChat}
                     >
                       <X className="w-4 h-4" />
                     </Button>
@@ -316,9 +299,6 @@ const PortfolioChatbot = () => {
                             Ask anything that helps you understand the profile
                             better
                           </p>
-                          {/* <p className="text-sm text-muted-foreground leading-6">
-                            {portfolioKnowledge.identity.summary}
-                          </p> */}
                         </div>
                       </div>
                     </div>
@@ -329,7 +309,7 @@ const PortfolioChatbot = () => {
                           key={question}
                           type="button"
                           onClick={() => void sendMessage(question)}
-                          className="rounded-full border border-border bg-background px-3 py-2 text-left text-xs font-medium text-foreground transition hover:border-primary/40 hover:bg-primary/5"
+                          className="min-h-11 rounded-full border border-border bg-background px-3 py-2 text-left text-xs font-medium text-foreground transition hover:border-primary/40 hover:bg-primary/5"
                         >
                           {question}
                         </button>
@@ -393,7 +373,8 @@ const PortfolioChatbot = () => {
                                   }
                                 }
                               }}
-                              className="rounded-full p-1 hover:bg-primary/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
+                              aria-label={isSpeaking && speakingMessageIndex === index ? "Stop voice" : "Play voice"}
+                              className="flex size-11 items-center justify-center rounded-full hover:bg-primary/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
                               title={isSpeaking && speakingMessageIndex === index ? "Stop voice" : "Play voice"}
                             >
                               {isSpeaking && speakingMessageIndex === index ? (
@@ -408,7 +389,7 @@ const PortfolioChatbot = () => {
                           <SpokenText
                             text={message.content}
                             isSpeaking={isSpeaking && speakingMessageIndex === index}
-                            currentCharIndex={currentCharIndex}
+                            currentCharIndex={isSpeaking && speakingMessageIndex === index ? currentCharIndex : -1}
                             className="text-sm leading-6"
                           />
                         ) : (
@@ -453,13 +434,13 @@ const PortfolioChatbot = () => {
 
               <div className="shrink-0 border-t border-border/70 p-4 space-y-3 bg-background/95">
                 {error ? (
-                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+                  <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-600 dark:text-red-400">
                     <span>{error}</span>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-7 px-2"
+                      className="min-h-11 px-3"
                       onClick={() => void handleRetry()}
                       disabled={!lastUserMessage || isLoading}
                     >
@@ -469,23 +450,10 @@ const PortfolioChatbot = () => {
                   </div>
                 ) : null}
 
-                {/* {messages.length > 0 && suggestedQuestions.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {suggestedQuestions.map((question) => (
-                      <button
-                        key={question}
-                        type="button"
-                        onClick={() => void sendMessage(question)}
-                        className="rounded-full border border-border bg-background px-3 py-1.5 text-[11px] font-medium transition hover:border-primary/40 hover:bg-primary/5"
-                      >
-                        {question}
-                      </button>
-                    ))}
-                  </div>
-                ) : null} */}
-
                 <div className="flex items-end gap-3">
                   <Textarea
+                    ref={inputRef}
+                    aria-label="Ask a question about the portfolio"
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={(event) => {
@@ -501,6 +469,7 @@ const PortfolioChatbot = () => {
                   <Button
                     type="button"
                     size="icon"
+                    aria-label="Send chat message"
                     className="h-12 w-12 rounded-full"
                     onClick={() => void handleSubmit()}
                     disabled={isLoading || !input.trim()}

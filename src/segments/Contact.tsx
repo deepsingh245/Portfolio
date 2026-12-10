@@ -1,184 +1,176 @@
+import { useState, type FormEvent } from "react";
+import { ArrowUpRight, BriefcaseBusiness, Mail, MapPin, SendIcon } from "lucide-react";
+import { TerminalBox } from "@/components/magicui/terminal";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { 
-  SendIcon, 
-  CoffeeIcon, 
-  ActivityIcon, 
-  ClockIcon,
-  ZapIcon
-} from "lucide-react";
-import { TerminalBox } from "@/components/magicui/terminal";
+import { portfolioKnowledge } from "@/data/profile";
 
-const terminalData = [
-  { text: "$ whoami", delay: 0 },
-  { text: "Full-stack wizard. Problem solver. Coffee-to-code converter.", delay: 500 },
-  { text: "$ ls -la opportunities/", delay: 1000 },
-  { text: "total 42", delay: 500 },
-  { text: "drwxr-xr-x remote-jobs", delay: 200 },
-  { text: "drwxr-xr-x collaborations", delay: 200 },
-  { text: "drwxr-xr-x boring-meetings (0 items)", delay: 200 },
-];
+type SubmitStatus = "idle" | "loading" | "success" | "error";
+
+const { identity, experience } = portfolioKnowledge;
+const currentRole = experience[0];
+const emailLink = identity.links.find((link) => link.kind === "email");
 
 const Contact = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<
-    "idle" | "loading" | "success" | "error"
-  >("idle");
+  const [status, setStatus] = useState<SubmitStatus>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === "loading") return;
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setErrorMessage("Please complete all fields before sending.");
+      setStatus("error");
+      return;
+    }
+
     setStatus("loading");
+    setErrorMessage("");
     try {
-      const res = await fetch("/.netlify/functions/contact", {
+      const response = await fetch("/.netlify/functions/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), message: message.trim() }),
       });
-      if (!res.ok) throw new Error("Failed");
+      if (!response.ok) throw new Error("Message delivery failed");
+
       setStatus("success");
       setName("");
       setEmail("");
       setMessage("");
-    } catch (e) {
+    } catch {
+      setErrorMessage("Your message could not be sent. Please try again or use the email link.");
       setStatus("error");
     }
   };
 
+  const resetFeedback = () => {
+    if (status !== "loading") setStatus("idle");
+  };
+
   return (
-    <Card className="relative overflow-hidden border-x-0 border-y-0">
-      <div className="p-8 md:p-12 relative z-10 w-full">
-        <div className="flex items-center gap-3 mb-12">
-           <p className="font-extrabold text-lg inter">Contact</p>
-        </div>
+    <section id="contact" aria-labelledby="contact-heading" className="studio-section relative z-10 scroll-mt-6">
+      <header className="mb-7">
+        <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          04 / Contact
+        </p>
+        <h2 id="contact-heading" className="studio-section-title">Let's build something.</h2>
+      </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left: Contact Form */}
-          <div className="lg:col-span-2">
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="bg-card/30 dark:bg-neutral-900/40 backdrop-blur-md border border-border p-8 rounded-xl shadow-2xl"
-            >
-              <form onSubmit={onSubmit} className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="flex flex-col">
-                    <label className="text-[14px] font-black text-muted-foreground ml-1 mb-2 inter">Your Alias</label>
-                    <Input
-                      placeholder='git config user.name "John Doe"'
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                      className="bg-background/50 border-border focus:border-primary/50 transition-all h-12 rounded-xl inter"
-                    />
-                  </div>
-                  <div className="flex flex-col">
-                    <label className="text-[14px] font-black text-muted-foreground ml-1 mb-2">Return Address</label>
-                    <Input
-                      type="email"
-                      placeholder="dev@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      className="bg-background/50 border-border focus:border-primary/50 transition-all h-12 rounded-xl inter"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col">
-                  <label className="text-[14px] font-black text-muted-foreground ml-1 mb-2 inter">The Payload (Message)</label>
-                  <Textarea
-                    placeholder='npm start "Let s build something unthinkable..."'
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    required
-                    rows={6}
-                    className="bg-background/50 border-border focus:border-primary/50 transition-all rounded-xl inter resize-none"
-                  />
-                </div>
-
-                <Button 
-                  type="submit" 
-                  disabled={status === "loading"}
-                  className="w-full bg-foreground text-background dark:bg-primary dark:text-white hover:opacity-90 h-14 rounded-2xl text-base font-black tracking-widest transition-all group shadow-xl inter"
-                >
-                  {status === "loading" ? "UPLOADING..." : (
-                    <span className="flex items-center gap-3 text-white dark:text-black text-sm">
-                      PUSH TO MASTER <SendIcon className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                    </span>
-                  )}
-                </Button>
-                
-                {status === "success" && (
-                  <p className="text-center text-xs font-bold text-green-500 animate-pulse">COMMIT SUCCESSFUL: MESSAGE DELIVERED</p>
-                )}
-                {status === "error" && (
-                  <p className="text-center text-xs font-bold text-red-500">FATAL ERROR: FAILED TO PUSH CHANGES</p>
-                )}
-              </form>
-            </motion.div>
+      <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(290px,0.85fr)]">
+        <div className="flex flex-col rounded-lg border border-border bg-card/80 p-5 sm:p-7">
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-5">
+            <div>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-foreground">New message</p>
+              <h3 className="mt-1 text-lg font-bold tracking-tight text-foreground">Tell me what you're working on.</h3>
+            </div>
+            <Mail className="size-5 text-muted-foreground" aria-hidden="true" />
           </div>
 
-          {/* Right: Status & Terminal */}
-          <div className="space-y-6">
-            {/* System Status Card */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="bg-card/30 dark:bg-neutral-900/40 backdrop-blur-md border border-border p-6 rounded-2xl"
-            >
-              <div className="flex items-center gap-2 mb-6">
-                <ActivityIcon className="w-4 h-4 text-primary" />
-                <h3 className="text-lg font-bold text-foreground inter">System Status</h3>
+          <form onSubmit={onSubmit} aria-busy={status === "loading"} className="flex flex-1 flex-col gap-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="contact-name" className="mb-2 block text-sm font-semibold text-foreground">Your alias <span className="font-normal text-muted-foreground">(name)</span></label>
+                <Input
+                  id="contact-name"
+                  name="name"
+                  autoComplete="name"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(event) => { setName(event.target.value); resetFeedback(); }}
+                  required
+                  maxLength={120}
+                  className="h-11 rounded-md border-border bg-background focus-visible:ring-2 focus-visible:ring-ring"
+                />
               </div>
-              
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3 text-muted-foreground inter">
-                    <CoffeeIcon className="w-4 h-4" />
-                    <span className="text-sm font-medium">Caffeine Level</span>
-                  </div>
-                  <span className="text-xs font-mono text-foreground font-bold">98.4% (Optimized)</span>
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3 text-muted-foreground inter">
-                    <ClockIcon className="w-4 h-4" />
-                    <span className="text-sm font-medium">Current Uptime</span>
-                  </div>
-                  <span className="text-xs font-mono text-foreground font-bold">256 days, 04:22:01</span>
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3 text-yellow-500 inter">
-                    <ZapIcon className="w-4 h-4" />
-                    <span className="text-sm font-medium">Response Latency</span>
-                  </div>
-                  <span className="text-xs font-mono text-foreground font-bold">&lt; 24h (Avg)</span>
-                </div>
+              <div>
+                <label htmlFor="contact-email" className="mb-2 block text-sm font-semibold text-foreground">Return address <span className="font-normal text-muted-foreground">(email)</span></label>
+                <Input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(event) => { setEmail(event.target.value); resetFeedback(); }}
+                  required
+                  maxLength={254}
+                  className="h-11 rounded-md border-border bg-background focus-visible:ring-2 focus-visible:ring-ring"
+                />
               </div>
-
-              <div className="mt-8 pt-6 border-t border-border">
-                <p className="text-[11px] italic text-muted-foreground leading-relaxed inter">
-                  "I promise I respond faster than a poorly optimized React app or a generic 'npm install' on a slow connection."
-                </p>
-              </div>
-            </motion.div>
-
-            <div className="h-[250px] overflow-hidden rounded-xl">
-              <TerminalBox data={terminalData} />
             </div>
+
+            <div>
+              <label htmlFor="contact-message" className="mb-2 block text-sm font-semibold text-foreground">The payload <span className="font-normal text-muted-foreground">(message)</span></label>
+              <Textarea
+                id="contact-message"
+                name="message"
+                placeholder="Share a project, question, or idea..."
+                value={message}
+                onChange={(event) => { setMessage(event.target.value); resetFeedback(); }}
+                required
+                maxLength={5000}
+                rows={6}
+                className="min-h-36 resize-y rounded-md border-border bg-background focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+
+            <div className="mt-auto">
+              <Button type="submit" disabled={status === "loading"} className="min-h-11 w-full gap-2 rounded-md bg-foreground text-sm font-semibold text-background hover:bg-foreground/85">
+                {status === "loading" ? "Sending message..." : "Send message"}
+                <SendIcon className="size-4" aria-hidden="true" />
+              </Button>
+              <p className="mt-2 text-center font-mono text-[11px] text-muted-foreground">push to master / contact</p>
+              {status === "success" && (
+                <p role="status" className="mt-3 text-center text-sm font-medium text-emerald-600 dark:text-emerald-400">Message sent. Thanks for reaching out.</p>
+              )}
+              {status === "error" && (
+                <p role="alert" className="mt-3 text-center text-sm font-medium text-destructive">{errorMessage}</p>
+              )}
+            </div>
+          </form>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <aside className="rounded-lg border border-border bg-card/80 p-5 sm:p-6" aria-label="Contact information">
+            <div className="mb-5 flex items-center gap-2">
+              <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              <h3 className="text-base font-bold text-foreground">Open to opportunities</h3>
+            </div>
+            <dl className="space-y-4 border-t border-border pt-4">
+              {currentRole && (
+                <div className="flex gap-3">
+                  <BriefcaseBusiness className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <div>
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Currently</dt>
+                    <dd className="mt-0.5 text-sm font-medium text-foreground">{currentRole.role} · {currentRole.company}</dd>
+                  </div>
+                </div>
+              )}
+              <div className="flex gap-3">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div>
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">Based in</dt>
+                  <dd className="mt-0.5 text-sm font-medium text-foreground">{identity.location}</dd>
+                </div>
+              </div>
+            </dl>
+            {emailLink && (
+              <a href={emailLink.url} className="mt-5 inline-flex min-h-10 items-center gap-1.5 border-t border-border pt-4 text-sm font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                Prefer email? Write directly <ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
+            )}
+          </aside>
+          <div role="group" className="h-[260px] min-h-0 overflow-hidden rounded-lg" aria-label="Interactive portfolio terminal">
+            <TerminalBox />
           </div>
         </div>
       </div>
-    </Card>
+    </section>
   );
 };
 

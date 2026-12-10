@@ -6,6 +6,7 @@ import {
   MotionProps,
   MotionValue,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -23,12 +24,12 @@ export interface DockProps extends VariantProps<typeof dockVariants> {
   children: React.ReactNode;
 }
 
-const DEFAULT_SIZE = 40;
+const DEFAULT_SIZE = 44;
 const DEFAULT_MAGNIFICATION = 60;
 const DEFAULT_DISTANCE = 140;
 
 const dockVariants = cva(
-  "supports-backdrop-blur:bg-white/10 supports-backdrop-blur:dark:bg-black/10 mx-auto mt-8 flex h-[58px] w-max items-center justify-center gap-2 rounded-2xl border p-2 backdrop-blur-md"
+  "supports-backdrop-blur:bg-white/10 supports-backdrop-blur:dark:bg-black/10 mx-auto mt-8 flex h-[62px] w-max items-center justify-center gap-2 rounded-2xl border p-2 backdrop-blur-md"
 );
 
 const Dock = React.forwardRef<HTMLDivElement, DockProps>(
@@ -45,6 +46,7 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
     ref
   ) => {
     const mouseX = useMotionValue(Infinity);
+    const reducedMotion = useReducedMotion() === true;
 
     const renderChildren = () => {
       return React.Children.map(children, (child) => {
@@ -56,8 +58,9 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
             ...child.props,
             mouseX: mouseX,
             size: iconSize,
-            magnification: iconMagnification,
+            magnification: reducedMotion ? iconSize : iconMagnification,
             distance: iconDistance,
+            reducedMotion,
           });
         }
         return child;
@@ -67,7 +70,7 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
     return (
       <motion.div
         ref={ref}
-        onMouseMove={(e) => mouseX.set(e.clientX)}
+        onMouseMove={(e) => { if (!reducedMotion) mouseX.set(e.clientX); }}
         onMouseLeave={() => mouseX.set(Infinity)}
         {...props}
         className={cn(dockVariants({ className }), {
@@ -90,6 +93,7 @@ export interface DockIconProps
   magnification?: number;
   distance?: number;
   mouseX?: MotionValue<number>;
+  reducedMotion?: boolean;
   className?: string;
   children?: React.ReactNode;
   props?: PropsWithChildren;
@@ -100,6 +104,7 @@ const DockIcon = ({
   magnification = DEFAULT_MAGNIFICATION,
   distance = DEFAULT_DISTANCE,
   mouseX,
+  reducedMotion = false,
   className,
   children,
   ...props
@@ -129,7 +134,7 @@ const DockIcon = ({
     <motion.div
       ref={ref}
       onMouseEnter={() => requestAnimationFrame(playHoverSound)}
-      style={{ width: scaleSize, height: scaleSize, padding }}
+      style={{ width: reducedMotion ? size : scaleSize, height: reducedMotion ? size : scaleSize, padding }}
       className={cn(
         "flex aspect-square cursor-pointer items-center justify-center rounded-full",
         className
