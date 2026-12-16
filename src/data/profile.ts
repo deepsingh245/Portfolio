@@ -395,22 +395,27 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       title: "2nd Runner Up - Disrupt Hackathon, Unthinkable Solutions",
       description:
         "Ranked 2nd Runner Up out of 17 teams for delivering a production-ready AI travel-planning engine under 30 hours, combining real-time data aggregation, recommendations, and automated decision logic.",
-      icon: "trophy",
-      color: "text-yellow-500",
+      headline: { lead: "2nd", accent: "Runner Up" },
+      event: "Disrupt Hackathon · Unthinkable Solutions",
+      detail: "AI travel planner · 17 teams · Built in under 30 hours",
+      art: "route",
     },
     {
       title: "National Finalist, Jawaharlal Nehru National Science Exhibition",
       description:
         "Selected as a national candidate for engineering innovation; designed a kinetic-energy harvesting module enabling on-the-go mobile charging through mechanical-to-electrical conversion for cyclists.",
-      icon: "star",
-      color: "text-blue-500",
+      headline: { lead: "National", accent: "Finalist" },
+      event: "Jawaharlal Nehru National Science Exhibition",
+      detail: "Kinetic energy harvesting for bicycle charging",
+      art: "bike",
     },
     {
       title: "500+ DSA Questions Solved",
       description:
         "Solved 500+ data structures and algorithms questions across platforms like LeetCode and GeeksforGeeks, demonstrating strong problem-solving capability.",
-      icon: "code",
-      color: "text-green-500",
+      headline: { lead: "500+", accent: "DSA Questions Solved" },
+      event: "LeetCode and GeeksforGeeks",
+      art: "dsa",
     },
   ],
   resumeFacts: [
