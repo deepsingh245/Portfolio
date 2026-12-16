@@ -2,41 +2,64 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Contact from "./Contact";
 
-vi.mock("@/components/magicui/terminal", () => ({ TerminalBox: () => <div>Terminal</div> }));
-
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Contact form", () => {
-  it("sends the existing payload to the contact endpoint and confirms success", async () => {
+const type = (value: string) => {
+  const input = screen.getByRole("textbox", { name: "Terminal command" });
+  fireEvent.change(input, { target: { value } });
+  fireEvent.submit(input.closest("form")!);
+};
+
+describe("Contact terminal", () => {
+  it("is the only contact surface and tells visitors what to type", () => {
+    render(<Contact />);
+    expect(screen.getByRole("group", { name: "Contact terminal" })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Your alias/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Open to opportunities/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/leave me a message/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "send" })).toBeInTheDocument();
+  });
+
+  it("guides name, email and message, then posts the existing payload", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal("fetch", fetchMock);
 
     render(<Contact />);
-    fireEvent.change(screen.getByLabelText(/Your alias/), { target: { value: "  Sam  " } });
-    fireEvent.change(screen.getByLabelText(/Return address/), { target: { value: "sam@example.com" } });
-    fireEvent.change(screen.getByLabelText(/The payload/), { target: { value: "  Hello  " } });
-    fireEvent.click(screen.getByRole("button", { name: /Send message/i }));
+    type("send");
+    type("  Sam  ");
+    type("not-an-email");
+    expect(screen.getByText(/doesn't look like an email/)).toBeInTheDocument();
+    type("sam@example.com");
+    type("  Hello  ");
+    expect(fetchMock).not.toHaveBeenCalled();
+    type("y");
 
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Message sent"));
+    await waitFor(() => expect(screen.getByText(/delivered/)).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith("/.netlify/functions/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Sam", email: "sam@example.com", message: "Hello" }),
     });
-    expect(screen.getByLabelText(/Your alias/)).toHaveValue("");
   });
 
-  it("keeps whitespace-only messages from reaching the endpoint", async () => {
+  it("never sends when the visitor cancels, and supports quick keys", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
     render(<Contact />);
-    fireEvent.change(screen.getByLabelText(/Your alias/), { target: { value: "Sam" } });
-    fireEvent.change(screen.getByLabelText(/Return address/), { target: { value: "sam@example.com" } });
-    fireEvent.change(screen.getByLabelText(/The payload/), { target: { value: "   " } });
-    fireEvent.click(screen.getByRole("button", { name: /Send message/i }));
+    fireEvent.click(screen.getByRole("button", { name: "send" }));
+    type("Sam");
+    type("sam@example.com");
+    type("Hello");
+    fireEvent.click(screen.getByRole("button", { name: "no" }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("complete all fields");
+    expect(screen.getByText(/nothing was sent/)).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("offers a clear error for unknown commands", () => {
+    render(<Contact />);
+    type("frobnicate");
+    expect(screen.getByText(/command not found: frobnicate/)).toBeInTheDocument();
   });
 });
