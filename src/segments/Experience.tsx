@@ -106,7 +106,7 @@ const CaseStudyCard = ({ project, index, total, scrollYProgress, reducedMotion, 
           {highlights.length > 0 && (
             <div className="mt-3.5">
               <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted-foreground">Engineering highlights</h4>
-              <ul className="space-y-2 border-l border-border pl-3.5">
+              <ul className="list-disc space-y-2 pl-4 marker:text-muted-foreground">
                 {highlights.map((highlight) => (
                   <li key={highlight} className="text-[13px] leading-5 text-muted-foreground">{highlight}</li>
                 ))}

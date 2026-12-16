@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { BentoCard, BentoGrid } from "@/components/magicui/bento-grid";
+import { ProjectShowcase } from "@/components/projects/ProjectShowcase";
 import { ProjectModal } from "@/shared/project-modal";
 import type { Project } from "@/types/project";
 
@@ -28,15 +29,15 @@ const GridLayout = ({ features }: GridLayoutProps) => {
 
   return (
     <>
-      <BentoGrid className="lg:grid-cols-12" aria-label="Featured projects">
+      <BentoGrid className="gap-x-8 gap-y-14 lg:grid-cols-12" aria-label="Featured projects">
         {featured.map((project, index) => (
-          <BentoCard key={project.name} project={project} index={index} onOpen={() => setSelectedProject(project)} />
+          <ProjectShowcase key={project.name} project={project} index={index} onOpen={() => setSelectedProject(project)} />
         ))}
       </BentoGrid>
 
       {archive.length > 0 && (
-        <div id="project-archive" className="mt-10 scroll-mt-6">
-          <div data-reveal="up" className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+        <div id="project-archive" className="mt-14 scroll-mt-6 border-t border-border pt-6">
+          <div data-reveal="up" className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-baseline gap-3">
               <h3 className="text-lg font-bold tracking-tight text-foreground">More projects</h3>
               <span className="text-xs text-muted-foreground">{archive.length} projects · scroll →</span>
@@ -58,7 +59,7 @@ const GridLayout = ({ features }: GridLayoutProps) => {
           >
             {archive.map((project, index) => (
               <div key={project.name} className="flex w-[72%] shrink-0 snap-start sm:w-[calc((100%-2rem)/2.5)]">
-                <BentoCard project={project} index={index} compact onOpen={() => setSelectedProject(project)} />
+                <BentoCard project={project} index={index} onOpen={() => setSelectedProject(project)} />
               </div>
             ))}
           </div>

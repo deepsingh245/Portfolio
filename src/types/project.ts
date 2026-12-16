@@ -3,6 +3,8 @@ import { ReactNode } from "react";
 
 export interface ProjectImage {
   src: string;
+  /** Same screenshot cut to the proportions of a browser screen, used inside the device frames. */
+  fit?: string;
   /** Short label shown on the card carousel, e.g. "Vault". */
   label: string;
   /** "phone" frames a portrait mobile screenshot instead of cropping it. */
@@ -35,5 +37,7 @@ export interface Project {
   Icon: React.ElementType;
   className?: string;
   images?: ProjectImage[];
+  /** Device frame the featured showcase puts the screenshots in. */
+  device?: "browser" | "phone" | "desktop";
   featuredFor: string[];
 }

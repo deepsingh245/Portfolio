@@ -59,7 +59,7 @@ export const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) =>
             {project.featuredFor.length > 0 && (
               <div>
                 <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Highlights</h3>
-                <ul className="space-y-3 border-l border-border pl-4">
+                <ul className="list-disc space-y-3 pl-5 marker:text-muted-foreground">
                   {project.featuredFor.map((highlight) => (
                     <li key={highlight} className="text-sm leading-6 text-foreground/80">{highlight}</li>
                   ))}
