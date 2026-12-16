@@ -1,4 +1,5 @@
 import { ArrowUpRight, Download, Github, Globe } from "lucide-react";
+import { ImageCarousel } from "@/components/ui/image-carousel";
 import { Modal } from "@/components/ui/modal";
 import type { Project } from "@/types/project";
 
@@ -29,11 +30,11 @@ export const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) =>
       isOpen={isOpen}
       onClose={onClose}
       ariaLabel={project.name + " project details"}
-      className="max-w-5xl rounded-lg p-0"
+      className="max-w-5xl rounded-xl p-0"
     >
       <div className="bg-background">
         <header className="border-b border-border px-5 py-6 pr-16 sm:px-8 sm:py-8 sm:pr-16">
-          <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
             {project.category}{project.timeline ? " / " + project.timeline : ""}
           </p>
           <div className="flex items-center gap-3">
@@ -45,17 +46,11 @@ export const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) =>
 
         <div className="grid gap-0 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div className="min-w-0 border-b border-border p-5 sm:p-8 lg:border-b-0 lg:border-r">
-            {project.images?.[0] && (
-              <div className="aspect-video overflow-hidden rounded-md border border-border bg-muted/30">
-                <img
-                  src={project.images[0]}
-                  alt={project.name + " screenshot"}
-                  className="h-full w-full object-contain"
-                />
-              </div>
+            {project.images && project.images.length > 0 && (
+              <ImageCarousel images={project.images.map((image) => image.src)} alt={project.name} />
             )}
             <div className="mt-7">
-              <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Overview</h3>
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Overview</h3>
               <p className="text-[15px] leading-7 text-foreground/85">{project.longDescription || project.description}</p>
             </div>
           </div>
@@ -63,7 +58,7 @@ export const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) =>
           <div className="min-w-0 p-5 sm:p-8">
             {project.featuredFor.length > 0 && (
               <div>
-                <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Highlights</h3>
+                <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Highlights</h3>
                 <ul className="space-y-3 border-l border-border pl-4">
                   {project.featuredFor.map((highlight) => (
                     <li key={highlight} className="text-sm leading-6 text-foreground/80">{highlight}</li>
@@ -73,7 +68,7 @@ export const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) =>
             )}
 
             <div className="mt-7 border-t border-border pt-5">
-              <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Built with</h3>
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Built with</h3>
               <ul className="flex flex-wrap gap-2">
                 {project.techStack.map((tech) => (
                   <li key={tech} className="rounded-md border border-border bg-card px-2.5 py-1 text-xs text-foreground/80">{tech}</li>
@@ -83,7 +78,7 @@ export const ProjectModal = ({ project, isOpen, onClose }: ProjectModalProps) =>
 
             {(project.liveHref || project.sourceHref || downloads.length > 0) && (
               <div className="mt-7 border-t border-border pt-5">
-                <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Explore</h3>
+                <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Explore</h3>
                 <div className="flex flex-wrap gap-2">
                   {project.liveHref && (
                     <a href={project.liveHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-md border border-foreground bg-foreground px-3 text-sm font-semibold text-background hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">

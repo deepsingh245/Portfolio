@@ -36,4 +36,16 @@ describe("Project details", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(trigger).toHaveFocus();
   });
+
+  it("opens an archive project when any part of its compact card is clicked", () => {
+    const archived: Project = { ...project, name: "Archived project", featured: false };
+    render(<GridLayout features={[archived]} />);
+
+    const card = screen.getByRole("button", { name: "View details for Archived project" }).closest("article")!;
+    expect(card).not.toHaveTextContent(archived.description);
+    expect(screen.queryByRole("link", { name: /live preview/i })).not.toBeInTheDocument();
+
+    fireEvent.click(within(card).getByRole("group", { name: "Technologies" }));
+    expect(screen.getByRole("dialog", { name: "Archived project project details" })).toBeInTheDocument();
+  });
 });

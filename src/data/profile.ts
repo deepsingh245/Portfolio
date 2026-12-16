@@ -172,7 +172,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "Offline-first storage and cloud synchronization",
         "Secure credential and document management",
       ],
-    }, {
+    },
+    {
       name: "LinkedLoom",
       category: "SaaS",
       featured: true,
@@ -232,10 +233,31 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "Native system integration and lightweight UI",
         "Standalone executable distribution",
       ],
-    }, {
+    },
+    {
+      name: "Attendify: Smart Attendance System",
+      category: "Web application",
+      featured: true,
+      description:
+        "A smart attendance system using face recognition to automatically identify students and mark attendance.",
+      longDescription:
+        "Attendify uses face recognition to automate classroom attendance and provides a dashboard for teachers to review reports and trends.",
+      timeline: "Sep 2023",
+      techStack: ["React", "Face Api", "Firebase", "NodeJS"],
+      liveHref: "https://atttendify.netlify.app",
+      sourceHref: "https://github.com/deepsingh245/attendify",
+      visual: "attendify",
+      icon: "scan-face",
+      featuredFor: [
+        "Applied AI features",
+        "Dashboard product design",
+        "Full-stack student tooling",
+      ],
+    },
+    {
       name: "Billety",
       category: "Business software",
-      featured: true,
+      featured: false,
       description:
         "Billety is a smart and easy-to-use billing software that helps businesses create invoices, track payments, and manage customers effortlessly across desktop and mobile.",
       longDescription:
@@ -258,7 +280,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "TypeScript application architecture",
         "Business workflow tooling",
       ],
-    }, {
+    },
+    {
       name: "Client Trace - NPM",
       category: "Developer tool",
       featured: false,
@@ -277,7 +300,28 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "Node.js utility development",
         "Developer tooling",
       ],
-    }, {
+    },
+    {
+      name: "Hukumnama",
+      category: "Web application",
+      featured: false,
+      description:
+        "Hukumnama AI is an AI-powered Sikh scripture app that delivers the daily Hukumnama with translations, voice playback, quotes, and social sharing templates — powered by Gemini 2.5.",
+      longDescription:
+        "Hukumnama AI is a spiritual productivity app built with modern web technologies and Gemini 2.5. It delivers the daily Hukumnama (Sikh daily scripture) with multi-language support (Gurmukhi, Punjabi, English), voice narration, AI-generated summaries, sharable quote cards, status images, and video content. Designed for both personal reflection and social sharing workflows.",
+      timeline: null,
+      techStack: ["React", "Firebase", "Gemini AI", "TypeScript"],
+      liveHref: "https://hukumnama-ai.web.app/",
+      sourceHref: "https://github.com/deepsingh245/gurmat-vision",
+      visual: "hukumnama",
+      icon: "book-open",
+      featuredFor: [
+        "Independent product development",
+        "AI-powered spiritual application",
+        "Multi-language and voice interface design",
+      ],
+    },
+    {
       name: "CSSGrid Playground",
       category: "Developer tool",
       featured: false,
@@ -297,45 +341,7 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "Vanilla web engineering",
       ],
     },
-    {
-      name: "Attendify: Smart Attendance System",
-      category: "Web application",
-      featured: false,
-      description:
-        "A smart attendance system using face recognition to automatically identify students and mark attendance.",
-      longDescription:
-        "Attendify uses face recognition to automate classroom attendance and provides a dashboard for teachers to review reports and trends.",
-      timeline: "Sep 2023",
-      techStack: ["React", "Face Api", "Firebase", "NodeJS"],
-      liveHref: "https://atttendify.netlify.app",
-      sourceHref: "https://github.com/deepsingh245/attendify",
-      visual: "attendify",
-      icon: "scan-face",
-      featuredFor: [
-        "Applied AI features",
-        "Dashboard product design",
-        "Full-stack student tooling",
-      ],
-    }, {
-      name: "Hukumnama",
-      category: "Web application",
-      featured: false,
-      description:
-        "Hukumnama AI is an AI-powered Sikh scripture app that delivers the daily Hukumnama with translations, voice playback, quotes, and social sharing templates — powered by Gemini 2.5.",
-      longDescription:
-        "Hukumnama AI is a spiritual productivity app built with modern web technologies and Gemini 2.5. It delivers the daily Hukumnama (Sikh daily scripture) with multi-language support (Gurmukhi, Punjabi, English), voice narration, AI-generated summaries, sharable quote cards, status images, and video content. Designed for both personal reflection and social sharing workflows.",
-      timeline: null,
-      techStack: ["React", "Firebase", "Gemini AI", "TypeScript"],
-      liveHref: "https://hukumnama-ai.web.app/",
-      sourceHref: "https://github.com/deepsingh245/gurmat-vision",
-      visual: "hukumnama",
-      icon: "book-open",
-      featuredFor: [
-        "Independent product development",
-        "AI-powered spiritual application",
-        "Multi-language and voice interface design",
-      ],
-    },],
+  ],
   skillCategories: [
     {
       title: "LANGUAGES",

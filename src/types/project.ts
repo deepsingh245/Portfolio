@@ -1,6 +1,14 @@
 
 import { ReactNode } from "react";
 
+export interface ProjectImage {
+  src: string;
+  /** Short label shown on the card carousel, e.g. "Vault". */
+  label: string;
+  /** "phone" frames a portrait mobile screenshot instead of cropping it. */
+  variant?: "screen" | "phone";
+}
+
 export interface Project {
   name: string;
   category: string;
@@ -22,9 +30,10 @@ export interface Project {
     playStore?: string;
     appStore?: string;
   };
-  background: ReactNode;
+  /** Custom preview that replaces the image carousel on the card. */
+  background?: ReactNode;
   Icon: React.ElementType;
   className?: string;
-  images?: string[]; 
+  images?: ProjectImage[];
   featuredFor: string[];
 }
