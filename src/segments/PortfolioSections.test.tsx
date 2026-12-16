@@ -41,9 +41,11 @@ describe("Portfolio section updates", () => {
 
   it("renders About without duplicating Daffodils Software Pvt. Ltd.", () => {
     render(<About />);
-    expect(screen.getByRole("heading", { name: "How I work." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /How I work/ })).toBeInTheDocument();
     expect(screen.queryByText(/Daffodils/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Core focus/i)).toBeInTheDocument();
+    expect(screen.getAllByText("R&D").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Deploy").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Selected work/i)).not.toBeInTheDocument();
   });
 
   it("toggles Skills full stack accordion smoothly with accessible state", async () => {

@@ -51,7 +51,7 @@ const Skills = () => {
           aria-expanded={isExpanded}
           aria-controls="full-stack-panel"
           onClick={() => setIsExpanded((prev) => !prev)}
-          className="flex min-h-10 w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="flex min-h-10 w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           Explore full stack
           <span className="text-xs font-normal text-muted-foreground">({skills.length})</span>
