@@ -95,7 +95,7 @@ const BentoCard = ({ project, onOpen, index = 0, compact = false }: BentoCardPro
           )}
         </div>
         {!compact && (
-          <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3 text-sm">
+          <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 text-sm">
             <button
               type="button"
               onClick={onOpen}
