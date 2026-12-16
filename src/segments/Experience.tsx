@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ImageCarousel } from "@/components/ui/image-carousel";
 import { Modal } from "@/components/ui/modal";
-import { LightRays, usePointerLight } from "@/components/magicui/light-rays";
+import { AmbientLight, usePointerLight } from "@/components/magicui/ambient-light";
 import { portfolioKnowledge } from "@/data/profile";
 import { cn } from "@/lib/utils";
 import type { ExperienceEntry, ExperienceProject } from "@/types/profile";
@@ -239,7 +239,7 @@ const Experience = () => {
 
       {currentRole && (
         <article ref={currentRoleRef} data-reveal="up" data-reveal-order="1" className="relative grid gap-7 overflow-hidden rounded-xl border border-border bg-card/70 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(260px,0.8fr)] lg:gap-10">
-          <LightRays />
+          <AmbientLight />
           <div className="relative z-10 flex min-w-0 flex-col items-start">
             <div className="mb-6 flex w-full flex-wrap items-center justify-between gap-3">
               <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Current role</span>
@@ -263,14 +263,14 @@ const Experience = () => {
           </div>
 
           {currentRole.projects && currentRole.projects.length > 0 && (
-            <div className="relative z-10 min-w-0 border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div className="relative z-10 flex min-w-0 flex-col border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
               <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Selected professional work</p>
-              <ul className="divide-y divide-border border-y border-border">
+              <ul className="flex flex-1 flex-col divide-y divide-border">
                 {currentRole.projects.map((project, index) => {
                   const ProjectIcon = projectIcons[project.icon];
                   return (
-                    <li key={project.title} data-reveal="up" data-reveal-order={index % 4} className="flex min-w-0 items-start gap-3 py-4">
-                      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background">
+                    <li key={project.title} data-reveal="up" data-reveal-order={index % 4} className="flex min-w-0 flex-1 items-center gap-3 py-4">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background">
                         <ProjectIcon className="size-4 text-foreground/70" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">

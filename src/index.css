@@ -164,13 +164,8 @@
   to { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0); }
 }
 
-@keyframes border-beam {
-  to { offset-distance: 100%; }
-}
-
-@keyframes ray-sway {
-  from { rotate: -2deg; }
-  to { rotate: 2deg; }
+@keyframes milestone-flow {
+  to { stroke-dashoffset: -28; }
 }
 
 @keyframes studio-terminal-enter {
@@ -219,86 +214,38 @@
     article:focus-within .project-preview-motion img { transform: translateY(-4px) scale(1.025); }
   }
 
-  /* Travelling border highlight. Low-alpha foreground tint so it never outshines the content. */
-  .border-beam {
-    --beam-from: color-mix(in oklab, var(--foreground) 34%, transparent);
-    --beam-to: color-mix(in oklab, var(--foreground) 10%, transparent);
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border: var(--beam-border, 1px) solid transparent;
-    mask-clip: padding-box, border-box;
-    mask-composite: intersect;
-    mask-image: linear-gradient(transparent, transparent), linear-gradient(#000, #000);
-    -webkit-mask-clip: padding-box, border-box;
-    -webkit-mask-composite: source-in, xor;
-    -webkit-mask-image: linear-gradient(transparent, transparent), linear-gradient(#000, #000);
-  }
-  .border-beam::after {
-    content: "";
-    position: absolute;
-    aspect-ratio: 1;
-    width: var(--beam-size, 140px);
-    background: linear-gradient(to left, var(--beam-from), var(--beam-to), transparent);
-    offset-anchor: 90% 50%;
-    offset-path: rect(0 auto auto 0 round 1.5rem);
-    animation: border-beam var(--beam-duration, 10s) linear var(--beam-delay, 0s) infinite;
-  }
+  .milestone-flow { animation: milestone-flow 2.4s linear infinite; }
   @media (prefers-reduced-motion: reduce) {
-    .border-beam { display: none; }
+    .milestone-flow { animation: none; }
   }
 
-  /* Pointer light (see magicui/light-rays): a cone shining down from the cursor, fading with distance. */
-  .light-rays {
-    --cone-color: rgba(59, 130, 246, 0.2);
-    --ray-color: rgba(59, 130, 246, 0.14);
-    --ball-color: rgba(59, 130, 246, 0.22);
-    opacity: var(--light-on, 0);
+  /* Ambient light (see magicui/ambient-light): static blue-gray glow from above + a soft pointer-following light. */
+  .ambient-light {
+    --al-rgb: 59 130 246;
+    --al-k: 0.8;
   }
-  .dark .light-rays {
-    --cone-color: rgba(120, 160, 190, 0.2);
-    --ray-color: rgba(150, 190, 215, 0.12);
-    --ball-color: rgba(170, 205, 230, 0.22);
+  .dark .ambient-light {
+    --al-rgb: 118 148 176;
+    --al-k: 1;
   }
-  .light-rays-cone {
-    position: absolute;
-    top: 0;
-    left: -460px;
-    width: 920px;
-    height: 520px;
-    background: conic-gradient(from 122deg at 50% 0, transparent 0deg, var(--cone-color) 58deg, transparent 116deg);
-    -webkit-mask-image: radial-gradient(circle 500px at 50% 0, #000 0%, transparent 100%);
-    mask-image: radial-gradient(circle 500px at 50% 0, #000 0%, transparent 100%);
-    filter: blur(8px);
-  }
-  .light-rays-fan {
-    position: absolute;
-    top: var(--light-y, 50%);
-    left: var(--light-x, 50%);
-    width: 0;
-    height: 0;
-  }
-  .light-ray {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: var(--ray-width);
-    height: 460px;
-    opacity: var(--ray-opacity);
-    transform: translateX(-50%) rotate(var(--ray-angle));
-    transform-origin: top center;
-    background: linear-gradient(to bottom, var(--ray-color), transparent 90%);
-    filter: blur(9px);
-    animation: ray-sway 11s ease-in-out var(--ray-delay, 0s) infinite alternate;
-  }
-  .light-rays-ball {
+  .ambient-light-base {
     position: absolute;
     inset: 0;
-    background: radial-gradient(90px circle at var(--light-x, 50%) var(--light-y, 50%), var(--ball-color), transparent 100%);
+    background:
+      radial-gradient(ellipse 78% 90% at 50% -12%, rgb(var(--al-rgb) / calc(0.2 * var(--al-k))) 0%, rgb(var(--al-rgb) / calc(0.15 * var(--al-k))) 18%, rgb(var(--al-rgb) / calc(0.09 * var(--al-k))) 38%, rgb(var(--al-rgb) / calc(0.04 * var(--al-k))) 58%, rgb(var(--al-rgb) / calc(0.012 * var(--al-k))) 78%, transparent 100%),
+      radial-gradient(ellipse 125% 105% at 50% -22%, rgb(var(--al-rgb) / calc(0.07 * var(--al-k))) 0%, rgb(var(--al-rgb) / calc(0.045 * var(--al-k))) 18%, rgb(var(--al-rgb) / calc(0.025 * var(--al-k))) 38%, rgb(var(--al-rgb) / calc(0.01 * var(--al-k))) 58%, rgb(var(--al-rgb) / calc(0.003 * var(--al-k))) 78%, transparent 100%);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .light-rays { display: none; }
+  .ambient-light-pointer {
+    --lx: var(--light-x, 50%);
+    --ly: var(--light-y, -12%);
+    position: absolute;
+    inset: 0;
+    opacity: var(--light-on, 0);
+    /* The brightest area sits slightly above and right of the cursor, like a lamp hanging over the surface. */
+    background:
+      radial-gradient(380px 320px at calc(var(--lx) + 26px) calc(var(--ly) - 60px), rgb(var(--al-rgb) / calc(0.24 * var(--al-k))) 0%, rgb(var(--al-rgb) / calc(0.17 * var(--al-k))) 18%, rgb(var(--al-rgb) / calc(0.095 * var(--al-k))) 38%, rgb(var(--al-rgb) / calc(0.04 * var(--al-k))) 58%, rgb(var(--al-rgb) / calc(0.012 * var(--al-k))) 78%, transparent 100%),
+      radial-gradient(680px 560px at calc(var(--lx) + 14px) calc(var(--ly) - 40px), rgb(var(--al-rgb) / calc(0.14 * var(--al-k))) 0%, rgb(var(--al-rgb) / calc(0.1 * var(--al-k))) 18%, rgb(var(--al-rgb) / calc(0.055 * var(--al-k))) 38%, rgb(var(--al-rgb) / calc(0.022 * var(--al-k))) 58%, rgb(var(--al-rgb) / calc(0.006 * var(--al-k))) 78%, transparent 100%),
+      radial-gradient(1150px 900px at var(--lx) var(--ly), rgb(var(--al-rgb) / calc(0.08 * var(--al-k))) 0%, rgb(var(--al-rgb) / calc(0.058 * var(--al-k))) 18%, rgb(var(--al-rgb) / calc(0.032 * var(--al-k))) 38%, rgb(var(--al-rgb) / calc(0.013 * var(--al-k))) 58%, rgb(var(--al-rgb) / calc(0.004 * var(--al-k))) 78%, transparent 100%);
   }
 
   .studio-terminal-entry {
