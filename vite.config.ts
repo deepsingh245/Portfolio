@@ -16,4 +16,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  server: {
+    allowedHosts: ["c20c-2401-4900-8ff3-3240-45fb-6440-bf80-c4d.ngrok-free.app"]
+  }
 })

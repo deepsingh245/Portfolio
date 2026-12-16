@@ -6,10 +6,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* Radius scale: 24px modals and cards, 16px nested panels, 10px buttons and inputs. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.5rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -110,14 +112,13 @@
     line-height: 1.55;
     margin: 0;
     padding: 0;
-    height: 100%;
+    min-height: 100%;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
   html {
-    height: 100%;
+    min-height: 100%;
     margin: 0;
     padding: 0;
-    overflow: auto;
     scroll-behavior: smooth;
   }
 
@@ -125,15 +126,51 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+    .motion-pending { opacity: 1 !important; transform: none !important; clip-path: none !important; }
   }
 }
 
 @keyframes studio-hero-enter {
   from { opacity: 0.65; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-word-in {
+  from { opacity: 0; transform: translateY(105%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-support-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-portrait-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes motion-rise {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes motion-clip {
+  from { opacity: 0; transform: scale(0.97); clip-path: inset(0 0 16% 0); }
+  to { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0); }
+}
+
+@keyframes border-beam {
+  to { offset-distance: 100%; }
+}
+
+@keyframes ray-sway {
+  from { rotate: -2deg; }
+  to { rotate: 2deg; }
 }
 
 @keyframes studio-terminal-enter {
@@ -144,6 +181,124 @@
 @layer components {
   .studio-hero-enter {
     animation: studio-hero-enter 480ms var(--studio-ease) both;
+  }
+
+  .hero-word { display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .hero-word > span {
+    display: inline-block;
+    animation: hero-word-in 780ms var(--studio-ease) both;
+    animation-delay: var(--word-delay, 0ms);
+  }
+  .hero-support-enter {
+    animation: hero-support-in 700ms var(--studio-ease) both;
+    animation-delay: var(--motion-delay, 0ms);
+  }
+  .hero-portrait-enter { animation: hero-portrait-in 850ms var(--studio-ease) 240ms both; }
+
+  [data-reveal-order="1"] { --motion-delay: 80ms; }
+  [data-reveal-order="2"] { --motion-delay: 160ms; }
+  [data-reveal-order="3"] { --motion-delay: 240ms; }
+  [data-reveal-order="4"] { --motion-delay: 320ms; }
+  [data-reveal-order="5"] { --motion-delay: 400ms; }
+  .motion-pending { opacity: 0; transform: translateY(30px); }
+  .motion-pending[data-reveal="clip"] {
+    transform: scale(0.97);
+    clip-path: inset(0 0 16% 0);
+  }
+  .motion-visible { animation: motion-rise 720ms var(--studio-ease) var(--motion-delay, 0ms) both; }
+  .motion-visible[data-reveal="clip"] {
+    animation-name: motion-clip;
+    animation-duration: 800ms;
+    /* Not "both": a lingering clip-path would shave the card's corners and clip focus rings. */
+    animation-fill-mode: backwards;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project-preview-motion img { transition: transform 600ms var(--studio-ease); }
+    article:hover .project-preview-motion img,
+    article:focus-within .project-preview-motion img { transform: translateY(-4px) scale(1.025); }
+  }
+
+  /* Travelling border highlight. Low-alpha foreground tint so it never outshines the content. */
+  .border-beam {
+    --beam-from: color-mix(in oklab, var(--foreground) 34%, transparent);
+    --beam-to: color-mix(in oklab, var(--foreground) 10%, transparent);
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: var(--beam-border, 1px) solid transparent;
+    mask-clip: padding-box, border-box;
+    mask-composite: intersect;
+    mask-image: linear-gradient(transparent, transparent), linear-gradient(#000, #000);
+    -webkit-mask-clip: padding-box, border-box;
+    -webkit-mask-composite: source-in, xor;
+    -webkit-mask-image: linear-gradient(transparent, transparent), linear-gradient(#000, #000);
+  }
+  .border-beam::after {
+    content: "";
+    position: absolute;
+    aspect-ratio: 1;
+    width: var(--beam-size, 140px);
+    background: linear-gradient(to left, var(--beam-from), var(--beam-to), transparent);
+    offset-anchor: 90% 50%;
+    offset-path: rect(0 auto auto 0 round 1.5rem);
+    animation: border-beam var(--beam-duration, 10s) linear var(--beam-delay, 0s) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .border-beam { display: none; }
+  }
+
+  /* Pointer light (see magicui/light-rays): a cone shining down from the cursor, fading with distance. */
+  .light-rays {
+    --cone-color: rgba(59, 130, 246, 0.2);
+    --ray-color: rgba(59, 130, 246, 0.14);
+    --ball-color: rgba(59, 130, 246, 0.22);
+    opacity: var(--light-on, 0);
+  }
+  .dark .light-rays {
+    --cone-color: rgba(120, 160, 190, 0.2);
+    --ray-color: rgba(150, 190, 215, 0.12);
+    --ball-color: rgba(170, 205, 230, 0.22);
+  }
+  .light-rays-cone {
+    position: absolute;
+    top: 0;
+    left: -460px;
+    width: 920px;
+    height: 520px;
+    background: conic-gradient(from 122deg at 50% 0, transparent 0deg, var(--cone-color) 58deg, transparent 116deg);
+    -webkit-mask-image: radial-gradient(circle 500px at 50% 0, #000 0%, transparent 100%);
+    mask-image: radial-gradient(circle 500px at 50% 0, #000 0%, transparent 100%);
+    filter: blur(8px);
+  }
+  .light-rays-fan {
+    position: absolute;
+    top: var(--light-y, 50%);
+    left: var(--light-x, 50%);
+    width: 0;
+    height: 0;
+  }
+  .light-ray {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--ray-width);
+    height: 460px;
+    opacity: var(--ray-opacity);
+    transform: translateX(-50%) rotate(var(--ray-angle));
+    transform-origin: top center;
+    background: linear-gradient(to bottom, var(--ray-color), transparent 90%);
+    filter: blur(9px);
+    animation: ray-sway 11s ease-in-out var(--ray-delay, 0s) infinite alternate;
+  }
+  .light-rays-ball {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(90px circle at var(--light-x, 50%) var(--light-y, 50%), var(--ball-color), transparent 100%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .light-rays { display: none; }
   }
 
   .studio-terminal-entry {

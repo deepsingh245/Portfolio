@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, FileDown, Mail } from "lucide-react";
 import { AnimatedThemeToggler } from "@/components/magicui/animated-theme-toggler";
+import { TypingAnimation } from "@/components/magicui/typing-animation";
 import { portfolioKnowledge } from "@/data/profile";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -38,27 +39,31 @@ const Header = () => {
 
       <div className="studio-hero-enter studio-section grid items-center gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.55fr)] lg:gap-12">
         <div className="max-w-[720px]">
-          <div className="mb-5 flex flex-wrap items-center gap-3 text-xs font-medium text-muted-foreground">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5">
-              <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-              Open to opportunities
-            </span>
-            <span className="font-mono uppercase tracking-[0.16em]">
-              {identity.title} · {identity.location}
-            </span>
-          </div>
+          <p className="hero-support-enter mb-5 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground" style={{ animationDelay: "80ms" }}>
+            {identity.title} · {identity.location}
+          </p>
 
-          <p className="mb-2 text-sm font-semibold text-muted-foreground">
+          <p className="hero-support-enter mb-2 text-sm font-semibold text-muted-foreground" style={{ animationDelay: "140ms" }}>
             I'm {identity.name}.
           </p>
-          <h1 className="max-w-[15ch] text-balance text-[clamp(2.5rem,5vw,3.5rem)] font-black leading-[1.06] tracking-[-0.055em] text-foreground">
-            Building software with purpose.
+          <h1 className="relative max-w-[15ch] text-balance text-[clamp(2.5rem,5vw,3.5rem)] font-black leading-[1.06] tracking-[-0.055em] text-foreground">
+            <span aria-hidden="true" className="invisible block select-none">
+              Building software with purpose.
+            </span>
+            <TypingAnimation
+              as="span"
+              duration={42}
+              delay={180}
+              className="absolute inset-0 block text-balance"
+            >
+              Building software with purpose.
+            </TypingAnimation>
           </h1>
-          <p className="mt-5 max-w-[59ch] text-[clamp(0.95rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
+          <p className="hero-support-enter mt-5 max-w-[59ch] text-[clamp(0.95rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground" style={{ animationDelay: "560ms" }}>
             {identity.intro}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="hero-support-enter mt-7 flex flex-wrap items-center gap-3" style={{ animationDelay: "650ms" }}>
             <a
               href="#projects"
               className="inline-flex min-h-11 items-center gap-2 rounded-md bg-foreground px-5 text-sm font-semibold text-background transition-transform duration-200 ease-[var(--studio-ease)] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transform-none"
@@ -75,7 +80,7 @@ const Header = () => {
             </a>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-xs font-medium text-muted-foreground">
+          <div className="hero-support-enter mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-xs font-medium text-muted-foreground" style={{ animationDelay: "740ms" }}>
             {professionalLinks.map((link) => (
               <a
                 key={link.kind}
@@ -92,19 +97,18 @@ const Header = () => {
           </div>
         </div>
 
-        <div className="studio-portrait relative mx-auto w-full max-w-[310px] lg:mr-0">
+        <div className="studio-portrait hero-portrait-enter relative mx-auto w-full max-w-[310px] lg:mr-0">
           <div className="aspect-square overflow-hidden rounded-full border border-border bg-card p-1.5">
             <img
               src={theme === "dark" ? deep : deepWhite}
               width={300}
               height={300}
-              fetchPriority="high"
               decoding="async"
               alt="Simrandeep Singh"
               className="h-full w-full rounded-full object-cover"
             />
           </div>
-          <span className="pointer-events-none absolute -bottom-3 right-0 rounded-md border border-border bg-background px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
+          <span className="pointer-events-none absolute -bottom-3 right-0 rounded-md border border-border bg-background px-3 py-1.5 text-[11px] text-muted-foreground">
             Design × Engineering
           </span>
         </div>

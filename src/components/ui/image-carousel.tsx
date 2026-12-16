@@ -37,7 +37,7 @@ export const ImageCarousel = ({ images, alt, className }: ImageCarouselProps) =>
   return (
     <div
       className={cn(
-        "group/carousel relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-muted/30",
+        "group/carousel relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-muted/30",
         className
       )}
     >

@@ -70,8 +70,10 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
     return (
       <motion.div
         ref={ref}
-        onMouseMove={(e) => { if (!reducedMotion) mouseX.set(e.clientX); }}
-        onMouseLeave={() => mouseX.set(Infinity)}
+        onPointerMove={(e) => {
+          if (!reducedMotion && e.pointerType === "mouse") mouseX.set(e.clientX);
+        }}
+        onPointerLeave={() => mouseX.set(Infinity)}
         {...props}
         className={cn(dockVariants({ className }), {
           "items-start": direction === "top",
@@ -133,7 +135,9 @@ const DockIcon = ({
   return (
     <motion.div
       ref={ref}
-      onMouseEnter={() => requestAnimationFrame(playHoverSound)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") requestAnimationFrame(playHoverSound);
+      }}
       style={{ width: reducedMotion ? size : scaleSize, height: reducedMotion ? size : scaleSize, padding }}
       className={cn(
         "flex aspect-square cursor-pointer items-center justify-center rounded-full",

@@ -2,6 +2,7 @@ import PortfolioChatbot from "@/components/chat/PortfolioChatbot";
 import { MotionConfig } from "motion/react";
 import { Meteors } from "./components/magicui/meteors";
 import { ParticleText } from "./components/ParticleText";
+import { useScrollReveal } from "./hooks/useScrollReveal";
 import About from "./segments/About";
 import Contact from "./segments/Contact";
 import Header from "./segments/Header";
@@ -11,6 +12,8 @@ import Projects from "./segments/Projects";
 import DockLayout from "./shared/Dock";
 
 const Home = () => {
+  useScrollReveal();
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen overflow-x-hidden">

@@ -11,9 +11,18 @@ interface ModalProps {
   className?: string;
   ariaLabel: string;
   initialFocusRef?: RefObject<HTMLElement | null>;
+  scrollable?: boolean;
 }
 
-export const Modal = ({ isOpen, onClose, children, className, ariaLabel, initialFocusRef }: ModalProps) => {
+export const Modal = ({
+  isOpen,
+  onClose,
+  children,
+  className,
+  ariaLabel,
+  initialFocusRef,
+  scrollable = true,
+}: ModalProps) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -24,24 +33,18 @@ export const Modal = ({ isOpen, onClose, children, className, ariaLabel, initial
     if (!isOpen) return;
 
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousScrollY = window.scrollY;
-    const body = document.body;
-    const previousStyles = {
-      position: body.style.position,
-      top: body.style.top,
-      left: body.style.left,
-      right: body.style.right,
-      width: body.style.width,
-      overflow: body.style.overflow,
-    };
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    const previousPaddingRight = root.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - root.clientWidth;
 
-    body.style.position = "fixed";
-    body.style.top = "-" + previousScrollY + "px";
-    body.style.left = "0";
-    body.style.right = "0";
-    body.style.width = "100%";
-    body.style.overflow = "hidden";
-    (initialFocusRef?.current ?? closeRef.current)?.focus();
+    // Lock the root scroll container in place instead of fixing <body>, which collapses scrollTop to 0.
+    root.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      const currentPaddingRight = Number.parseFloat(getComputedStyle(root).paddingRight) || 0;
+      root.style.paddingRight = `${currentPaddingRight + scrollbarWidth}px`;
+    }
+    (initialFocusRef?.current ?? closeRef.current)?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -80,13 +83,13 @@ export const Modal = ({ isOpen, onClose, children, className, ariaLabel, initial
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      Object.assign(body.style, previousStyles);
-      window.scrollTo({ top: previousScrollY, behavior: "auto" });
+      root.style.overflow = previousOverflow;
+      root.style.paddingRight = previousPaddingRight;
       if (
         document.activeElement === document.body ||
         (modalRef.current && document.activeElement && modalRef.current.contains(document.activeElement))
       ) {
-        previousFocus?.focus();
+        previousFocus?.focus({ preventScroll: true });
       }
     };
   }, [isOpen]);
@@ -116,7 +119,8 @@ export const Modal = ({ isOpen, onClose, children, className, ariaLabel, initial
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
             transition={reducedMotion ? { duration: 0.12 } : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "relative w-full max-w-4xl max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-background border border-border shadow-2xl custom-scrollbar sm:max-h-[calc(100dvh-3rem)]",
+              "relative w-full max-w-4xl max-h-[calc(100dvh-2rem)] overscroll-contain rounded-2xl bg-background border border-border shadow-2xl custom-scrollbar sm:max-h-[calc(100dvh-3rem)]",
+              scrollable ? "overflow-y-auto" : "flex flex-col overflow-hidden",
               className
             )}
             onClick={(event) => event.stopPropagation()}

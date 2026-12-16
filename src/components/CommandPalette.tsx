@@ -141,7 +141,7 @@ export const CommandPalette = ({ onClose, isOpen }: { onClose: () => void; isOpe
           aria-label="Search sections, projects, and technologies"
           className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
         />
-        <kbd className="hidden rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">Esc</kbd>
+        <kbd className="hidden font-sans rounded border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline">Esc</kbd>
       </div>
       <div id="portfolio-command-results" role="listbox" aria-label="Search results" className="max-h-[min(55vh,420px)] overflow-y-auto p-2">
         {results.length ? results.map((command, index) => (
@@ -157,7 +157,7 @@ export const CommandPalette = ({ onClose, isOpen }: { onClose: () => void; isOpe
               (index === activeIndex ? "bg-secondary text-foreground" : "text-foreground/85 hover:bg-secondary/60")}
           >
             <span className="min-w-0 truncate">{command.label}</span>
-            <span className="flex shrink-0 items-center gap-1 font-mono text-[10px] text-muted-foreground">
+            <span className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
               {command.group}
               {command.kind === "external" && <ArrowUpRight className="size-3" aria-hidden="true" />}
             </span>
@@ -166,7 +166,7 @@ export const CommandPalette = ({ onClose, isOpen }: { onClose: () => void; isOpe
           <p className="px-3 py-5 text-sm text-muted-foreground">No matching sections, projects, or technologies.</p>
         )}
       </div>
-      <p className="border-t border-border px-4 py-2 font-mono text-[10px] text-muted-foreground">
+      <p className="border-t border-border px-4 py-2 text-[10px] text-muted-foreground">
         ↑ ↓ to navigate · Enter to open · Esc to close
       </p>
     </Modal>

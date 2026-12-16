@@ -1,5 +1,5 @@
 :root {
-  --radius: 0.625rem;
+  --radius: 1rem;
   --studio-content-max: 82.5rem;
   --studio-gutter: clamp(1rem, 2.5vw, 2rem);
   --studio-section-pad: clamp(1rem, 2.5vw, 2rem);
