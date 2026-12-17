@@ -96,9 +96,9 @@ const ProcessFlow = () => {
         <AnimatedBeam {...forward} fromRef={iconRefs.rd} toRef={iconRefs.plan} startXOffset={ICON_EDGE} endXOffset={-ICON_EDGE} arrow delay={0} />
         <AnimatedBeam {...forward} fromRef={iconRefs.plan} toRef={iconRefs.design} startXOffset={ICON_EDGE} endXOffset={-ICON_EDGE} arrow delay={0.6} />
         <AnimatedBeam {...forward} fromRef={iconRefs.design} toRef={iconRefs.code} startXOffset={ICON_EDGE} endXOffset={ICON_EDGE} semicircle delay={1.2} />
-        <AnimatedBeam {...back} fromRef={iconRefs.code} toRef={iconRefs.test} startXOffset={-ICON_EDGE} endXOffset={ICON_EDGE} reverse arrow delay={1.8} />
-        {/* Feedback loop: test, fix, test again. Arcs over the top of the two icons. */}
-        <AnimatedBeam {...forward} fromRef={iconRefs.test} toRef={iconRefs.code} startYOffset={-28} endYOffset={-28} curvature={44} arrow label="fix" delay={3} />
+        {/* Code and Test feed each other: one curve bows down (code, then test) and one bows up (fix, then test again). */}
+        <AnimatedBeam {...back} fromRef={iconRefs.code} toRef={iconRefs.test} startXOffset={-ICON_EDGE} endXOffset={ICON_EDGE} startYOffset={6} endYOffset={6} curvature={-36} reverse arrow delay={1.8} />
+        <AnimatedBeam {...forward} fromRef={iconRefs.test} toRef={iconRefs.code} startXOffset={ICON_EDGE} endXOffset={-ICON_EDGE} startYOffset={-6} endYOffset={-6} curvature={36} arrow label="fix" delay={3} />
         <AnimatedBeam {...back} fromRef={iconRefs.test} toRef={iconRefs.deploy} startXOffset={-ICON_EDGE} endXOffset={ICON_EDGE} reverse arrow delay={2.4} />
       </div>
     </div>
@@ -107,7 +107,7 @@ const ProcessFlow = () => {
 
 const About = () => (
   <section id="about" className="studio-section scroll-mt-6 border-b-2 border-border" aria-labelledby="overview-heading">
-    <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+    <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-14">
       <div data-reveal="up">
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">About</p>
         <h2 id="overview-heading" className="studio-section-title">
@@ -129,7 +129,10 @@ const About = () => (
         </div>
       </div>
 
-      <ProcessFlow />
+      {/* Nudged down so the first row of icons lines up with the "How I work." heading, not the eyebrow above it. */}
+      <div className="lg:pt-3">
+        <ProcessFlow />
+      </div>
     </div>
 
     <Skills />

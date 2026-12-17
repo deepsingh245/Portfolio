@@ -64,8 +64,16 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
   const [arrowAt, setArrowAt] = useState<{ x: number; y: number; angle: number } | null>(null)
   const [svgDimensions, setSvgDimensions] = useState({ width: 0, height: 0 })
 
-  // Calculate the gradient coordinates based on the reverse prop
-  const gradientCoordinates = reverse
+  // Calculate the gradient coordinates based on the reverse prop. A semicircle runs top to bottom, so its pulse
+  // travels down the page (a sideways sweep would light both ends first and meet in the middle).
+  const gradientCoordinates = semicircle
+    ? {
+        x1: ["0%", "0%"],
+        x2: ["0%", "0%"],
+        y1: reverse ? ["90%", "-10%"] : ["10%", "110%"],
+        y2: reverse ? ["100%", "0%"] : ["0%", "100%"],
+      }
+    : reverse
     ? {
         x1: ["90%", "-10%"],
         x2: ["100%", "0%"],

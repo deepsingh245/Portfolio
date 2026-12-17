@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Achievement } from "@/types/profile";
 
 /**
@@ -6,6 +7,18 @@ import type { Achievement } from "@/types/profile";
  */
 const accent = "text-blue-600 dark:text-[#8fb0d0]";
 const faint = "text-foreground/30";
+const strong = "text-foreground/70";
+
+const Neutral = ({ children, tone = strong }: { children: ReactNode; tone?: string }) => (
+  <g className={tone} stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    {children}
+  </g>
+);
+const Accent = ({ children }: { children: ReactNode }) => (
+  <g className={accent} stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    {children}
+  </g>
+);
 
 const Pin = ({ x, y }: { x: number; y: number }) => (
   <g transform={`translate(${x} ${y})`} className={accent} stroke="currentColor" strokeWidth="2" fill="none" strokeLinejoin="round">
@@ -16,48 +29,71 @@ const Pin = ({ x, y }: { x: number; y: number }) => (
 
 const RouteArt = () => (
   <>
+    {/* Street grid with a few blocks and a park, so the route reads as a real map. */}
     <g className={faint} stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinecap="round">
-      <path d="M10 112c40-30 70-6 110-40s60-58 100-44 70 6 130 20" />
-      <path d="M40 140c30-18 60-8 96-24s62-28 104-12 60 10 112-6" />
-      <path d="M130 150c10-30 34-58 40-92M228 148c6-34 22-58 36-96M300 142c0-30 10-60 22-88" />
-      <path d="M210 100c20-8 44-4 66-18" strokeDasharray="4 5" />
+      <path d="M8 56H332M8 88H332M8 120H332" />
+      <path d="M60 14V146M112 14V146M176 14V146M232 14V146M286 14V146" />
+      <rect x="78" y="96" width="26" height="16" rx="3" />
+      <rect x="184" y="64" width="40" height="16" rx="3" />
+      <rect x="184" y="96" width="40" height="16" rx="3" />
+      <rect x="240" y="64" width="38" height="16" rx="3" />
+      <rect x="240" y="96" width="38" height="16" rx="3" />
+      <rect x="294" y="64" width="32" height="48" rx="3" />
+      <rect x="120" y="62" width="48" height="18" rx="3" strokeDasharray="3 4" />
+      <rect x="68" y="24" width="36" height="24" rx="3" />
+      <rect x="240" y="24" width="26" height="24" rx="3" />
     </g>
+    {/* The route follows the streets, turning at the corners. */}
     <g className={accent} stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M52 122c34-26 62-14 96-24s50-2 78-8c28-6 34-30 62-36s26-8 34-12" className="milestone-flow" strokeDasharray="7 7" />
-      <path d="M170 90l24-6-7 17-5-7Z" className="fill-background" />
+      <path
+        d="M60 120H104Q112 120 112 112V96Q112 88 120 88H168Q176 88 176 80V64Q176 56 184 56H286"
+        className="milestone-flow"
+        strokeDasharray="7 7"
+      />
+      <path d="M140 82l7 6-7 6" strokeWidth="2" />
     </g>
-    <Pin x={52} y={134} />
-    <Pin x={322} y={42} />
+    <Pin x={60} y={122} />
+    <Pin x={286} y={58} />
   </>
 );
 
 const BikeArt = () => {
-  const spokes = Array.from({ length: 14 }, (_, i) => (i * Math.PI * 2) / 14);
+  const spokes = Array.from({ length: 12 }, (_, i) => (i * Math.PI * 2) / 12);
+  const Wheel = ({ cx, cy }: { cx: number; cy: number }) => (
+    <g>
+      <circle cx={cx} cy={cy} r="34" />
+      <circle cx={cx} cy={cy} r="30" strokeWidth="1" />
+      {spokes.map((a) => (
+        <line key={a} x1={cx + Math.cos(a) * 4} y1={cy + Math.sin(a) * 4} x2={cx + Math.cos(a) * 30} y2={cy + Math.sin(a) * 30} strokeWidth="0.8" />
+      ))}
+    </g>
+  );
   return (
     <>
-      <g className={faint} stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round">
-        <circle cx="96" cy="86" r="54" />
-        <circle cx="96" cy="86" r="48" strokeWidth="1" />
-        {spokes.map((a) => (
-          <line key={a} x1={96 + Math.cos(a) * 7} y1={86 + Math.sin(a) * 7} x2={96 + Math.cos(a) * 48} y2={86 + Math.sin(a) * 48} strokeWidth="0.9" />
-        ))}
-        <path d="M96 86 156 20M138 40l56-22 52-4M156 20l34-4" strokeWidth="2.2" />
-        <path d="M168 28l-20 40" strokeWidth="5" />
-      </g>
-      <g className={accent} stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M22 62c4-14 14-26 28-34m0 0-10 1m10-1 1 10" />
-        <circle cx="96" cy="86" r="6" className="fill-background" />
-        <rect x="106" y="80" width="30" height="14" rx="3" className="fill-background" />
-        <path d="M112 84v6m4-6v6m4-6v6m4-6v6" strokeWidth="1.4" />
-        <path d="M136 87h20" className="milestone-flow" strokeDasharray="5 5" />
-        <path d="M156 87h56" className="milestone-flow" strokeDasharray="5 5" />
-        <rect x="212" y="70" width="42" height="34" rx="6" className="fill-background" />
-        <path d="m236 76-8 14h8l-3 12 10-16h-8Z" fill="currentColor" stroke="none" />
-        <path d="M254 87h26" />
-        <rect x="280" y="68" width="28" height="42" rx="4" className="fill-background" />
-        <path d="M288 64h12v4h-12Z" fill="currentColor" stroke="none" />
-        <rect x="285" y="90" width="18" height="15" rx="1.5" fill="currentColor" stroke="none" />
-      </g>
+      {/* Wheels, then the frame, saddle and handlebar. */}
+      <Neutral tone={faint}>
+        <Wheel cx={58} cy={98} />
+        <Wheel cx={158} cy={98} />
+      </Neutral>
+      <Neutral>
+        <path d="M58 98 104 98 92 62 146 64 104 98M92 62 58 98M146 64 158 98M146 64 150 52M144 52h14" strokeWidth="2.2" />
+        <path d="M82 58h22" strokeWidth="3" />
+        <circle cx="104" cy="98" r="4" className="fill-background" />
+        <path d="M98 106h12" strokeWidth="2.4" />
+      </Neutral>
+      {/* Hub dynamo, wired to the charger and battery. */}
+      <Accent>
+        <path d="M22 62c3-14 13-26 28-32m0 0-10 0m10 0 1 10" />
+        <rect x="150" y="92" width="16" height="12" rx="2.5" className="fill-background" />
+        <path d="M154 96v4m4-4v4m4-4v4" strokeWidth="1.3" />
+        <path d="M166 98H214" className="milestone-flow" strokeDasharray="5 5" />
+        <rect x="214" y="80" width="42" height="36" rx="6" className="fill-background" />
+        <path d="m238 86-8 14h8l-3 12 10-16h-8Z" fill="currentColor" stroke="none" />
+        <path d="M256 98H280" className="milestone-flow" strokeDasharray="5 5" />
+        <rect x="280" y="76" width="28" height="44" rx="4" className="fill-background" />
+        <path d="M288 72h12v4h-12Z" fill="currentColor" stroke="none" />
+        <rect x="285" y="98" width="18" height="16" rx="1.5" fill="currentColor" stroke="none" />
+      </Accent>
     </>
   );
 };
