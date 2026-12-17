@@ -6,8 +6,10 @@ import {
   Loader2,
   MessageCircleMore,
   Orbit,
+  Play,
   RefreshCw,
   Sparkles,
+  Square,
   User2,
   Volume2,
   VolumeX,
@@ -20,13 +22,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { portfolioKnowledge } from "@/data/profile";
 import { trimChatHistory } from "@/lib/chatbot";
 import { cn } from "@/lib/utils";
-import { prepareSpeech, speakText, stopSpeaking } from "@/lib/audio";
-import SpokenText from "./SpokenText";
+import { createReplyVoice, type ReplyVoice } from "@/lib/reply-voice";
 import type { ChatMessage, ChatResponseBody } from "@/types/chat";
 
 type DisplayMessage = ChatMessage & {
+  id: string;
   citations?: string[];
+  /** Signed handle for this reply's spoken version; the server decides what gets spoken. */
+  speechToken?: string;
 };
+
+type VoiceStatus = "idle" | "loading" | "playing" | "blocked" | "error" | "limited";
+
+const voiceNotices: Record<VoiceStatus, string> = {
+  idle: "",
+  loading: "Preparing voice…",
+  playing: "Speaking the reply.",
+  blocked: "Your browser blocked autoplay. Use Play reply to listen.",
+  error: "Voice is unavailable right now. The text answer is below.",
+  limited: "Voice limit reached. Try again in a minute.",
+};
+
+const VOICE_STORAGE_KEY = "chatbot-voice";
 
 const starterQuestions = portfolioKnowledge.faqSeeds.slice(0, 4);
 
@@ -38,28 +55,43 @@ const PortfolioChatbot = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUserMessage, setLastUserMessage] = useState<string | null>(null);
-  const [currentCharIndex, setCurrentCharIndex] = useState(-1);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speakingMessageIndex, setSpeakingMessageIndex] = useState<number | null>(null);
-  const [isMuted, setIsMuted] = useState(() => {
+  const [voiceOn, setVoiceOn] = useState(() => {
     try {
-      const stored = localStorage.getItem("chatbot-muted");
-      return stored ? JSON.parse(stored) : false;
+      return localStorage.getItem(VOICE_STORAGE_KEY) === "true";
     } catch {
       return false;
     }
   });
+  const [voice, setVoice] = useState<{ messageId: string | null; status: VoiceStatus }>({
+    messageId: null,
+    status: "idle",
+  });
   const listRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const isMutedRef = useRef(isMuted);
+  const voiceOnRef = useRef(voiceOn);
+  const isOpenRef = useRef(false);
+  const voiceRef = useRef<ReplyVoice | null>(null);
+  const nextIdRef = useRef(0);
+
+  const getVoice = useCallback(() => {
+    if (!voiceRef.current) {
+      voiceRef.current = createReplyVoice({
+        onEnded: (messageId) =>
+          setVoice((current) => (current.messageId === messageId ? { messageId, status: "idle" } : current)),
+      });
+    }
+    return voiceRef.current;
+  }, []);
+
+  const stopVoice = useCallback(() => {
+    voiceRef.current?.stop();
+    setVoice({ messageId: null, status: "idle" });
+  }, []);
 
   const closeChat = useCallback(() => {
     setIsOpen(false);
-    stopSpeaking();
-    setIsSpeaking(false);
-    setSpeakingMessageIndex(null);
-    setCurrentCharIndex(-1);
+    stopVoice();
     requestAnimationFrame(() => triggerRef.current?.querySelector("button")?.focus());
   }, []);
 
@@ -80,26 +112,64 @@ const PortfolioChatbot = () => {
   }, [isOpen, closeChat]);
 
   useEffect(() => {
-    if (isOpen) prepareSpeech();
-    return () => {
-      stopSpeaking();
-    };
+    isOpenRef.current = isOpen;
   }, [isOpen]);
 
+  // Release the audio element and cached reply audio when the chatbot unmounts.
+  useEffect(
+    () => () => {
+      voiceRef.current?.dispose();
+      voiceRef.current = null;
+    },
+    []
+  );
+
   useEffect(() => {
-    isMutedRef.current = isMuted;
+    voiceOnRef.current = voiceOn;
     try {
-      localStorage.setItem("chatbot-muted", JSON.stringify(isMuted));
+      localStorage.setItem(VOICE_STORAGE_KEY, JSON.stringify(voiceOn));
     } catch (e) {
       console.error(e);
     }
-    if (isMuted) {
-      stopSpeaking();
-      setIsSpeaking(false);
-      setSpeakingMessageIndex(null);
-      setCurrentCharIndex(-1);
+  }, [voiceOn]);
+
+  // Failures are announced briefly, then cleared. A blocked autoplay keeps its Play reply button.
+  useEffect(() => {
+    if (voice.status !== "error" && voice.status !== "limited") return;
+    const timer = window.setTimeout(() => setVoice((current) => (current === voice ? { messageId: null, status: "idle" } : current)), 6000);
+    return () => window.clearTimeout(timer);
+  }, [voice]);
+
+  const startPlayback = useCallback(
+    async (messageId: string, token: string) => {
+      setVoice({ messageId, status: "loading" });
+      const result = await getVoice().play(messageId, token);
+      if (result === "superseded") return;
+      setVoice({ messageId, status: result });
+    },
+    [getVoice]
+  );
+
+  const toggleVoice = () => {
+    const next = !voiceOn;
+    setVoiceOn(next);
+    if (next) {
+      // This click is the user gesture that lets later replies autoplay.
+      getVoice().prime();
+    } else {
+      stopVoice();
     }
-  }, [isMuted]);
+  };
+
+  const handleReplyVoice = (message: DisplayMessage) => {
+    if (!message.speechToken) return;
+    const active = voice.messageId === message.id && (voice.status === "playing" || voice.status === "loading");
+    if (active) {
+      stopVoice();
+    } else {
+      void startPlayback(message.id, message.speechToken);
+    }
+  };
 
   useEffect(() => {
     if (listRef.current) {
@@ -111,14 +181,12 @@ const PortfolioChatbot = () => {
     const content = rawMessage.trim();
     if (!content || isLoading) return;
 
-    stopSpeaking();
-    setIsSpeaking(false);
-    setSpeakingMessageIndex(null);
-    setCurrentCharIndex(-1);
+    // A new question always cuts off whatever is still playing or loading.
+    stopVoice();
 
     const nextMessages: DisplayMessage[] = [
       ...messages,
-      { role: "user", content },
+      { id: `m${++nextIdRef.current}`, role: "user", content },
     ];
 
     setMessages(nextMessages);
@@ -138,6 +206,7 @@ const PortfolioChatbot = () => {
               content: messageContent,
             }))
           ),
+          voice: voiceOn,
         }),
       });
 
@@ -151,35 +220,19 @@ const PortfolioChatbot = () => {
         );
       }
 
-      const newMessages: DisplayMessage[] = [
-        ...nextMessages,
-        {
-          role: "assistant",
-          content: payload.reply,
-          citations: payload.citations,
-        },
-      ];
-      setMessages(newMessages);
+      const reply: DisplayMessage = {
+        id: `m${++nextIdRef.current}`,
+        role: "assistant",
+        content: payload.reply,
+        citations: payload.citations,
+        speechToken: payload.speechToken,
+      };
+      setMessages([...nextMessages, reply]);
 
-      // Speech is a side effect, so start it once after updating the reply.
-      if (!isMutedRef.current) {
-        const messageIndex = newMessages.length - 1;
-        setSpeakingMessageIndex(messageIndex);
-        setIsSpeaking(true);
-        setCurrentCharIndex(0);
-        const utterance = speakText(
-          payload.reply,
-          (event) => setCurrentCharIndex(event.charIndex),
-          () => {
-            setIsSpeaking(false);
-            setSpeakingMessageIndex(null);
-            setCurrentCharIndex(-1);
-          }
-        );
-        if (!utterance) {
-          setIsSpeaking(false);
-          setSpeakingMessageIndex(null);
-        }
+      // Only the latest reply autoplays, and only if voice is still on and the chat still open.
+      // Voice problems never affect the text reply above.
+      if (voiceOnRef.current && isOpenRef.current && reply.speechToken) {
+        void startPlayback(reply.id, reply.speechToken);
       }
     } catch (requestError: unknown) {
       setError(
@@ -261,15 +314,19 @@ const PortfolioChatbot = () => {
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={isMuted ? "Unmute AI voice" : "Mute AI voice"}
-                      className="rounded-full size-11 hover:bg-primary/10 text-muted-foreground hover:text-foreground"
-                      onClick={() => setIsMuted((prev: boolean) => !prev)}
-                      title={isMuted ? "Unmute AI voice" : "Mute AI voice"}
+                      aria-label={voiceOn ? "Turn voice off" : "Turn voice on"}
+                      aria-pressed={voiceOn}
+                      className={cn(
+                        "rounded-full size-11 hover:bg-primary/10 text-muted-foreground hover:text-foreground",
+                        voiceOn && "bg-primary/10 text-primary"
+                      )}
+                      onClick={toggleVoice}
+                      title={voiceOn ? "Turn voice off" : "Turn voice on"}
                     >
-                      {isMuted ? (
-                        <VolumeX className="w-4 h-4" />
-                      ) : (
+                      {voiceOn ? (
                         <Volume2 className="w-4 h-4" />
+                      ) : (
+                        <VolumeX className="w-4 h-4" />
                       )}
                     </Button>
                     <Button
@@ -283,6 +340,13 @@ const PortfolioChatbot = () => {
                     </Button>
                   </div>
                 </div>
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className={cn("mt-2 text-xs text-muted-foreground", !voiceNotices[voice.status] && "sr-only")}
+                >
+                  {voiceNotices[voice.status]}
+                </p>
               </div>
 
               <div
@@ -342,56 +406,37 @@ const PortfolioChatbot = () => {
                             )}
                             {message.role}
                           </div>
-                          {message.role === "assistant" && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (isSpeaking && speakingMessageIndex === index) {
-                                  stopSpeaking();
-                                  setIsSpeaking(false);
-                                  setSpeakingMessageIndex(null);
-                                  setCurrentCharIndex(-1);
-                                } else {
-                                  stopSpeaking();
-                                  setSpeakingMessageIndex(index);
-                                  setIsSpeaking(true);
-                                  setCurrentCharIndex(0);
-                                  const utterance = speakText(
-                                    message.content,
-                                    (event) => {
-                                      setCurrentCharIndex(event.charIndex);
-                                    },
-                                    () => {
-                                      setIsSpeaking(false);
-                                      setSpeakingMessageIndex(null);
-                                      setCurrentCharIndex(-1);
-                                    }
-                                  );
-                                  if (!utterance) {
-                                    setIsSpeaking(false);
-                                    setSpeakingMessageIndex(null);
-                                  }
-                                }
-                              }}
-                              aria-label={isSpeaking && speakingMessageIndex === index ? "Stop voice" : "Play voice"}
-                              className="flex size-11 items-center justify-center rounded-full hover:bg-primary/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
-                              title={isSpeaking && speakingMessageIndex === index ? "Stop voice" : "Play voice"}
-                            >
-                              {isSpeaking && speakingMessageIndex === index ? (
-                                <VolumeX className="w-3 h-3" />
-                              ) : (
-                                <Volume2 className="w-3 h-3" />
-                              )}
-                            </button>
-                          )}
+                          {message.role === "assistant" && message.speechToken && (() => {
+                            const status = voice.messageId === message.id ? voice.status : "idle";
+                            const active = status === "playing" || status === "loading";
+                            const label = active ? "Stop voice" : "Play reply";
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => handleReplyVoice(message)}
+                                aria-label={label}
+                                title={label}
+                                className={cn(
+                                  "flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                                  status === "blocked" && "bg-primary/10 px-3 text-xs font-semibold normal-case tracking-normal text-foreground"
+                                )}
+                              >
+                                {status === "loading" ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                                ) : active ? (
+                                  <Square className="w-3 h-3" aria-hidden="true" />
+                                ) : (
+                                  <Play className="w-3 h-3" aria-hidden="true" />
+                                )}
+                                {status === "blocked" && <span>Play reply</span>}
+                              </button>
+                            );
+                          })()}
                         </div>
                         {message.role === "assistant" ? (
-                          <SpokenText
-                            text={message.content}
-                            isSpeaking={isSpeaking && speakingMessageIndex === index}
-                            currentCharIndex={isSpeaking && speakingMessageIndex === index ? currentCharIndex : -1}
-                            className="text-sm leading-6"
-                          />
+                          <p className="text-sm leading-6 whitespace-pre-wrap">
+                            {message.content}
+                          </p>
                         ) : (
                           <p className="text-sm leading-6 whitespace-pre-wrap">
                             {message.content}

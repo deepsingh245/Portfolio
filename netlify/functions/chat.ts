@@ -2,6 +2,8 @@ import type { Handler } from "@netlify/functions";
 import fetch from "node-fetch";
 import { portfolioKnowledge } from "../../src/data/profile";
 import { MAX_CHAT_HISTORY } from "../../src/lib/chatbot";
+import { isSpeechConfigured, signSpeech } from "../lib/speech-token";
+import { MAX_SPOKEN_CHARS, toSpokenAnswer } from "../lib/spoken-answer";
 import type { ChatMessage, ChatRequestBody, ChatResponseBody } from "../../src/types/chat";
 
 const corsHeaders = {
@@ -12,7 +14,7 @@ const corsHeaders = {
 
 const fallbackQuestions = portfolioKnowledge.faqSeeds.slice(0, 4);
 
-const buildPrompt = (messages: ChatMessage[]) => {
+const buildPrompt = (messages: ChatMessage[], voice: boolean) => {
   const conversation = messages
     .slice(-MAX_CHAT_HISTORY)
     .map((message) => `${message.role.toUpperCase()}: ${message.content}`)
@@ -33,9 +35,13 @@ Return valid JSON with this exact shape:
 {
   "reply": "string",
   "citations": ["Identity" | "Experience" | "Projects" | "Skills" | "Achievements" | "Resume"],
-  "suggestedQuestions": ["string", "string", "string"]
+  "suggestedQuestions": ["string", "string", "string"]${voice ? ',\n  "spokenAnswer": "string"' : ""}
 }
-
+${voice ? `
+Rules for spokenAnswer:
+- It is read aloud, so write it as natural speech: one or two short conversational sentences, at most ${MAX_SPOKEN_CHARS} characters.
+- Keep the key point of the reply. No Markdown, no URLs, no code, no lists, no citations.
+` : ""}
 Rules for citations:
 - Include only sections actually used.
 - Keep between 1 and 3 citations.
@@ -54,7 +60,7 @@ const extractText = (payload: any) =>
     .join("")
     .trim();
 
-const parseModelResponse = (text: string): ChatResponseBody => {
+const parseModelResponse = (text: string): ChatResponseBody & { spokenAnswer?: string } => {
   const jsonMatch = text.match(/\{[\s\S]*\}/);
   const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(text);
 
@@ -71,6 +77,7 @@ const parseModelResponse = (text: string): ChatResponseBody => {
           .filter((question) => typeof question === "string" && question.trim())
           .slice(0, 3)
       : fallbackQuestions.slice(0, 3),
+    spokenAnswer: typeof parsed.spokenAnswer === "string" ? parsed.spokenAnswer : undefined,
   };
 };
 
@@ -118,7 +125,7 @@ export const handler: Handler = async (event) => {
       };
     }
 
-    const prompt = buildPrompt(messages);
+    const prompt = buildPrompt(messages, payload.voice === true);
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
       {
@@ -135,7 +142,7 @@ export const handler: Handler = async (event) => {
             temperature: 0.2,
             topK: 24,
             topP: 0.8,
-            maxOutputTokens: 500,
+            maxOutputTokens: 600,
             responseMimeType: "application/json",
           },
         }),
@@ -164,12 +171,18 @@ export const handler: Handler = async (event) => {
       };
     }
 
-    const parsed = parseModelResponse(text);
+    const { spokenAnswer, ...parsed } = parseModelResponse(text);
+
+    // Sanitise the model's spoken version (or derive one from the reply) and bind it to a token.
+    // The text itself stays on the server; the speech function can only speak what is signed here.
+    const speechToken = isSpeechConfigured()
+      ? signSpeech(toSpokenAnswer(spokenAnswer || parsed.reply) || toSpokenAnswer(parsed.reply))
+      : null;
 
     return {
       statusCode: 200,
       headers: corsHeaders,
-      body: JSON.stringify(parsed),
+      body: JSON.stringify(speechToken ? { ...parsed, speechToken } : parsed),
     };
   } catch (error: any) {
     console.error("Chat function error", error);
