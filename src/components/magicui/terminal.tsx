@@ -36,9 +36,9 @@ const responses: Record<string, () => Omit<Entry, "command">> = {
     linkLabel: "View projects",
   }),
   resume: () => ({
-    output: [resume ? "Résumé is available." : "Résumé link is unavailable."],
+    output: [resume ? "Resume is available." : "Resume link is unavailable."],
     href: resume?.url,
-    linkLabel: resume ? "Open résumé" : undefined,
+    linkLabel: resume ? "Open resume" : undefined,
   }),
   contact: () => ({
     output: ["Use the contact form to send a message."],

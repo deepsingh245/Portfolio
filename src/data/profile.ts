@@ -15,6 +15,12 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       "Designing",
       "Crafting",
     ],
+    headlineQuotes: [
+      "Building software with purpose.",
+      "Turning ideas into interfaces.",
+      "From pixels to production.",
+      "Made for people. Built to last.",
+    ],
     intro:
       "Frontend engineer who loves turning ideas into sleek, interactive experiences.",
     summary:

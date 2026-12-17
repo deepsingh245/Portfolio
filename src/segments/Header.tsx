@@ -1,5 +1,6 @@
-import { ArrowDownRight, ArrowUpRight, FileDown, Mail } from "lucide-react";
-import { AnimatedThemeToggler } from "@/components/magicui/animated-theme-toggler";
+import { ArrowDownRight, FileDown, Mail } from "lucide-react";
+// import { AnimatedThemeToggler } from "@/components/magicui/animated-theme-toggler"; // theme toggle paused for now
+import { PortraitOrbit } from "@/components/hero/PortraitOrbit";
 import { TypingAnimation } from "@/components/magicui/typing-animation";
 import { portfolioKnowledge } from "@/data/profile";
 import { useTheme } from "@/hooks/useTheme";
@@ -11,10 +12,6 @@ const Header = () => {
   const { theme } = useTheme();
   const { identity } = portfolioKnowledge;
   const resume = identity.links.find((link) => link.kind === "resume");
-  const email = identity.links.find((link) => link.kind === "email");
-  const professionalLinks = identity.links.filter(
-    (link) => link.kind === "github" || link.kind === "linkedin"
-  );
 
   return (
     <header id="top" className="border-x-0 border-y-2 border-border">
@@ -23,7 +20,9 @@ const Header = () => {
           {identity.name}
         </span>
         <div className="flex items-center gap-2">
+          {/* Theme toggle paused for now:
           <AnimatedThemeToggler className="!size-11 !rounded-md !p-1.5 !shadow-none hover:!shadow-none [&_svg]:!size-4" />
+          */}
           {resume && (
             <a
               href={resume.url}
@@ -31,7 +30,7 @@ const Header = () => {
               className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-xs font-semibold text-foreground transition-colors duration-200 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <FileDown className="size-3.5" aria-hidden="true" />
-              Résumé
+              Resume
             </a>
           )}
         </div>
@@ -43,20 +42,22 @@ const Header = () => {
             {identity.title} · {identity.location}
           </p>
 
-          <p className="hero-support-enter mb-2 text-sm font-semibold text-muted-foreground" style={{ animationDelay: "140ms" }}>
-            I'm {identity.name}.
-          </p>
           <h1 className="relative max-w-[15ch] text-balance text-[clamp(2.5rem,5vw,3.5rem)] font-black leading-[1.06] tracking-[-0.055em] text-foreground">
-            <span aria-hidden="true" className="invisible block select-none">
-              Building software with purpose.
+            {/* Every quote is laid out invisibly in one cell, so the headline never changes height as they rotate. */}
+            <span aria-hidden="true" className="invisible grid select-none">
+              {identity.headlineQuotes.map((quote) => (
+                <span key={quote} className="col-start-1 row-start-1">{quote}</span>
+              ))}
             </span>
             <TypingAnimation
               as="span"
               duration={42}
               delay={180}
+              words={identity.headlineQuotes}
+              pauseDelay={3200}
               className="absolute inset-0 block text-balance"
             >
-              Building software with purpose.
+              {identity.headlineQuotes[0]}
             </TypingAnimation>
           </h1>
           <p className="hero-support-enter mt-5 max-w-[59ch] text-[clamp(0.95rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground" style={{ animationDelay: "560ms" }}>
@@ -79,39 +80,9 @@ const Header = () => {
               <Mail className="size-4" aria-hidden="true" />
             </a>
           </div>
-
-          <div className="hero-support-enter mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-xs font-medium text-muted-foreground" style={{ animationDelay: "740ms" }}>
-            {professionalLinks.map((link) => (
-              <a
-                key={link.kind}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                {link.label}
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
-            ))}
-            {email && <span className="text-muted-foreground/70">{email.url.replace("mailto:", "")}</span>}
-          </div>
         </div>
 
-        <div className="studio-portrait hero-portrait-enter relative mx-auto w-full max-w-[310px] lg:mr-0">
-          <div className="aspect-square overflow-hidden rounded-full border border-border bg-card p-1.5">
-            <img
-              src={theme === "dark" ? deep : deepWhite}
-              width={300}
-              height={300}
-              decoding="async"
-              alt="Simrandeep Singh"
-              className="h-full w-full rounded-full object-cover"
-            />
-          </div>
-          <span className="pointer-events-none absolute -bottom-3 right-0 rounded-md border border-border bg-background px-3 py-1.5 text-[11px] text-muted-foreground">
-            Design × Engineering
-          </span>
-        </div>
+        <PortraitOrbit src={theme === "dark" ? deep : deepWhite} alt={identity.name} />
       </div>
     </header>
   );

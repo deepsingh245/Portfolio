@@ -10,6 +10,8 @@ export interface ProfileIdentity {
   title: string;
   location: string;
   taglineWords: string[];
+  /** Hero headline quotes, typed one after another. The first is the default. */
+  headlineQuotes: string[];
   intro: string;
   summary: string;
   aboutBullets: string[];

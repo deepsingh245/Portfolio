@@ -14,7 +14,15 @@ export interface TypingAnimationProps extends Omit<HTMLMotionProps<"span">, "chi
   startOnView?: boolean;
   showCursor?: boolean;
   cursorClassName?: string;
+  /** With two or more words it loops: type, hold, erase, then type the next one. `children` should be the first word. */
+  words?: string[];
+  /** How long a finished word stays on screen, in ms. */
+  pauseDelay?: number;
+  /** Time per erased character, in ms. */
+  deleteSpeed?: number;
 }
+
+type Phase = "start" | "typing" | "holding" | "erasing" | "gap";
 
 /** Magic UI-style character typing animation with accessible full-text fallback and reduced-motion support. */
 export function TypingAnimation({
@@ -26,6 +34,9 @@ export function TypingAnimation({
   startOnView = false,
   showCursor = true,
   cursorClassName,
+  words,
+  pauseDelay = 3200,
+  deleteSpeed = 22,
   ...props
 }: TypingAnimationProps) {
   const reducedMotion = useReducedMotion() === true;
@@ -42,7 +53,44 @@ export function TypingAnimation({
 
   const shouldStart = !startOnView || isInView;
 
+  // Rotating mode: a small state machine driven by one timeout per step. It pauses while off screen.
+  const rotating = !reducedMotion && !!words && words.length > 1;
+  const onScreen = useInView(elementRef as React.RefObject<Element>, { amount: 0.1 });
+  const [phase, setPhase] = useState<Phase>("start");
+  const [wordIndex, setWordIndex] = useState(0);
+  const [count, setCount] = useState(0);
+
   useEffect(() => {
+    if (!rotating || !words || !onScreen) return;
+    const word = words[wordIndex];
+    let wait = duration;
+    let next: () => void;
+    if (phase === "start") {
+      wait = delay;
+      next = () => setPhase("typing");
+    } else if (phase === "typing") {
+      next = count < word.length ? () => setCount(count + 1) : () => setPhase("holding");
+      if (count >= word.length) wait = 0;
+    } else if (phase === "holding") {
+      wait = pauseDelay;
+      next = () => setPhase("erasing");
+    } else if (phase === "erasing") {
+      wait = deleteSpeed;
+      next = count > 0 ? () => setCount(count - 1) : () => setPhase("gap");
+      if (count === 0) wait = 0;
+    } else {
+      wait = 380;
+      next = () => {
+        setWordIndex((wordIndex + 1) % words.length);
+        setPhase("typing");
+      };
+    }
+    const timer = window.setTimeout(next, wait);
+    return () => window.clearTimeout(timer);
+  }, [rotating, words, onScreen, phase, wordIndex, count, duration, delay, pauseDelay, deleteSpeed]);
+
+  useEffect(() => {
+    if (rotating) return;
     if (reducedMotion) {
       setStarted(true);
       setDisplayedCount(children.length);
@@ -55,26 +103,27 @@ export function TypingAnimation({
     }, delay);
 
     return () => window.clearTimeout(startTimeout);
-  }, [children.length, delay, reducedMotion, shouldStart]);
+  }, [children.length, delay, reducedMotion, rotating, shouldStart]);
 
   useEffect(() => {
-    if (reducedMotion || !started) return;
+    if (rotating || reducedMotion || !started) return;
 
-    let count = 0;
+    let typedChars = 0;
     const intervalId = window.setInterval(() => {
-      count += 1;
-      if (count >= children.length) {
+      typedChars += 1;
+      if (typedChars >= children.length) {
         setDisplayedCount(children.length);
         window.clearInterval(intervalId);
       } else {
-        setDisplayedCount(count);
+        setDisplayedCount(typedChars);
       }
     }, duration);
 
     return () => window.clearInterval(intervalId);
-  }, [children, duration, reducedMotion, started]);
+  }, [children, duration, reducedMotion, rotating, started]);
 
-  const isComplete = displayedCount >= children.length;
+  const visibleText = rotating && words ? words[wordIndex].slice(0, count) : children.slice(0, displayedCount);
+  const isComplete = rotating ? phase === "holding" : displayedCount >= children.length;
   const MotionComponent = useMemo(
     () => motion.create(as) as TypingMotionComponent,
     [as]
@@ -88,7 +137,7 @@ export function TypingAnimation({
     >
       <span className="sr-only">{children}</span>
       <span aria-hidden="true">
-        {children.slice(0, displayedCount)}
+        {visibleText}
         {showCursor && !reducedMotion && (
           <span
             className={cn(
