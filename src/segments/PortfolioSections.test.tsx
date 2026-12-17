@@ -65,15 +65,18 @@ describe("Portfolio section updates", () => {
     );
   });
 
-  it("opens Experience modal with 3 stacking case-study cards and tab selector", () => {
+  it("opens the full-screen Experience deck and shuffles to the next project", () => {
     render(<Experience />);
     fireEvent.click(screen.getByRole("button", { name: /Explore engineering work/i }));
 
     const dialog = screen.getByRole("dialog", { name: "Professional engineering case studies" });
-    const tabs = within(dialog).getAllByRole("tab");
-    expect(tabs).toHaveLength(3);
     expect(within(dialog).getByRole("heading", { name: "Core HRMS" })).toBeInTheDocument();
-    expect(within(dialog).getByRole("heading", { name: "OnTheSpotTradeFlex - On The Spot" })).toBeInTheDocument();
-    expect(within(dialog).getByRole("heading", { name: "LDGERS Platform" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /OnTheSpotTradeFlex - On The Spot/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /LDGERS Platform/ })).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Next project" }));
+    return waitFor(() =>
+      expect(within(dialog).getByRole("heading", { name: "OnTheSpotTradeFlex - On The Spot" })).toBeInTheDocument()
+    );
   });
 });

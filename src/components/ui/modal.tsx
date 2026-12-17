@@ -12,6 +12,8 @@ interface ModalProps {
   ariaLabel: string;
   initialFocusRef?: RefObject<HTMLElement | null>;
   scrollable?: boolean;
+  /** Fills the whole viewport instead of showing a centred box. */
+  fullscreen?: boolean;
 }
 
 export const Modal = ({
@@ -22,6 +24,7 @@ export const Modal = ({
   ariaLabel,
   initialFocusRef,
   scrollable = true,
+  fullscreen = false,
 }: ModalProps) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -99,13 +102,13 @@ export const Modal = ({
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+        <div className={cn("fixed inset-0 z-[100] flex items-center justify-center", !fullscreen && "p-4 sm:p-6")}>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reducedMotion ? 0 : 0.18 }}
-            className="fixed inset-0 bg-slate-950/20 backdrop-blur-md dark:bg-black/35"
+            className={cn("fixed inset-0", fullscreen ? "bg-background" : "bg-slate-950/20 backdrop-blur-md dark:bg-black/35")}
             onClick={onClose}
           />
           <motion.div
@@ -114,12 +117,15 @@ export const Modal = ({
             aria-modal="true"
             aria-label={ariaLabel}
             tabIndex={-1}
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: fullscreen ? 0.985 : 0.97, y: fullscreen ? 0 : 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: fullscreen ? 0.985 : 0.97, y: fullscreen ? 0 : 8 }}
             transition={reducedMotion ? { duration: 0.12 } : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "relative w-full max-w-4xl max-h-[calc(100dvh-2rem)] overscroll-contain rounded-2xl bg-background border border-border shadow-2xl custom-scrollbar sm:max-h-[calc(100dvh-3rem)]",
+              "relative w-full overscroll-contain bg-background custom-scrollbar",
+              fullscreen
+                ? "h-dvh max-w-none"
+                : "max-w-4xl max-h-[calc(100dvh-2rem)] rounded-2xl border border-border shadow-2xl sm:max-h-[calc(100dvh-3rem)]",
               scrollable ? "overflow-y-auto" : "flex flex-col overflow-hidden",
               className
             )}
