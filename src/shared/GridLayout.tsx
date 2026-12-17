@@ -29,7 +29,7 @@ const GridLayout = ({ features }: GridLayoutProps) => {
 
   return (
     <>
-      <BentoGrid className="gap-x-8 gap-y-14 lg:grid-cols-12" aria-label="Featured projects">
+      <BentoGrid className="gap-y-16 md:grid-cols-1 lg:gap-y-24" aria-label="Featured projects">
         {featured.map((project, index) => (
           <ProjectShowcase key={project.name} project={project} index={index} onOpen={() => setSelectedProject(project)} />
         ))}

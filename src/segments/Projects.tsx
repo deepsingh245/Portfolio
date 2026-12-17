@@ -40,14 +40,6 @@ const projectIconMap: Record<ProfileProject["icon"], ElementType> = {
   "shield-check": ShieldCheckIcon,
 };
 
-// Bento rhythm for the four featured projects: 5 / 7, then two halves.
-const featuredClassMap: Partial<Record<ProfileProject["visual"], string>> = {
-  kryvex: "lg:col-span-5",
-  linkedloom: "lg:col-span-7",
-  monwin: "lg:col-span-6",
-  attendify: "lg:col-span-6",
-};
-
 // Each featured project is shown in the device it was built for.
 const deviceMap: Partial<Record<ProfileProject["visual"], Project["device"]>> = {
   kryvex: "phone",
@@ -104,7 +96,6 @@ const features: Project[] = portfolioKnowledge.projects.map((project) => ({
   device: deviceMap[project.visual],
   downloads: project.downloads,
   background: projectPreview(project),
-  className: project.featured ? featuredClassMap[project.visual] ?? "lg:col-span-6" : undefined,
 }));
 
 const Projects = () => (
