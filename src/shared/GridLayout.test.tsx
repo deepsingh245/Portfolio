@@ -22,6 +22,17 @@ afterEach(() => vi.unstubAllGlobals());
 describe("Project details", () => {
   it("opens from the card, preserves its link, and returns keyboard focus on Escape", async () => {
     vi.stubGlobal("scrollTo", vi.fn());
+    // jsdom has neither observer; the in-view hooks and the carousel need them.
+    class ObserverStub {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    }
+    vi.stubGlobal("IntersectionObserver", ObserverStub);
+    vi.stubGlobal("ResizeObserver", ObserverStub);
     render(<GridLayout features={[project]} />);
 
     const trigger = screen.getByRole("button", { name: "View details for Example project" });
