@@ -1,12 +1,15 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { isSpeechConfigured, SPEECH_TOKEN_TTL_MS, signSpeech, verifySpeech } from "./speech-token";
+import { ABSOLUTE_MAX_SPOKEN_CHARS } from "./spoken-answer";
 
 const original = { key: process.env.ELEVENLABS_API_KEY, voice: process.env.ELEVENLABS_VOICE_ID };
 
 beforeEach(() => {
   process.env.ELEVENLABS_API_KEY = "test-key";
   process.env.ELEVENLABS_VOICE_ID = "test-voice";
+  delete process.env.GOOGLE_TTS_API_KEY;
+  delete process.env.TTS_PROVIDER;
 });
 
 afterEach(() => {
@@ -47,8 +50,18 @@ describe("speech tokens", () => {
     expect(verifySpeech(token)).toBeNull();
   });
 
-  it("refuses text over the spoken cap", () => {
-    expect(verifySpeech(signSpeech("x".repeat(251)))).toBeNull();
+  it("refuses text over the absolute spoken ceiling", () => {
+    expect(verifySpeech(signSpeech("x".repeat(ABSOLUTE_MAX_SPOKEN_CHARS + 1)))).toBeNull();
+    expect(verifySpeech(signSpeech("x".repeat(ABSOLUTE_MAX_SPOKEN_CHARS)))).toBeTruthy();
+  });
+
+  it("signs under the Google key when Google is the active provider", () => {
+    process.env.GOOGLE_TTS_API_KEY = "google-key";
+    const token = signSpeech("Hello there.")!;
+    expect(verifySpeech(token)).toBe("Hello there.");
+    process.env.TTS_PROVIDER = "elevenlabs";
+    expect(verifySpeech(token)).toBeNull();
+    delete process.env.GOOGLE_TTS_API_KEY;
   });
 
   it("is unavailable without configuration", () => {

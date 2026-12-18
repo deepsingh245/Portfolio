@@ -49,6 +49,28 @@ describe("toSpokenAnswer", () => {
     expect(spoken.length).toBeLessThanOrEqual(MAX_SPOKEN_CHARS);
   });
 
+  it("speaks every sentence that fits when there is no sentence limit", () => {
+    const reply = "He builds web products. He leads front-end work. He ships fast. He mentors juniors. He cares about accessibility.";
+    const spoken = toSpokenAnswer(reply, { maxChars: 800, maxSentences: Infinity });
+    expect(spoken).toBe(reply);
+  });
+
+  it("drops trailing sentences, not words, when the whole reply is over the cap", () => {
+    const sentence = "This sentence is exactly fifty characters long ok.";
+    const reply = Array.from({ length: 30 }, () => sentence).join(" ");
+    const spoken = toSpokenAnswer(reply, { maxChars: 800, maxSentences: Infinity });
+    expect(spoken.length).toBeLessThanOrEqual(800);
+    expect(spoken.endsWith(sentence)).toBe(true);
+    expect(spoken.split(sentence).length - 1).toBe(15);
+  });
+
+  it("flattens lists into plain sentences in whole-reply mode", () => {
+    const spoken = toSpokenAnswer("Skills:\n- **React**\n- TypeScript\n- Node.js", { maxChars: 800, maxSentences: Infinity });
+    expect(spoken).not.toMatch(/[-*]/);
+    expect(spoken).toContain("React");
+    expect(spoken).toContain("Node.js");
+  });
+
   it("returns an empty string for empty input", () => {
     expect(toSpokenAnswer("")).toBe("");
     expect(toSpokenAnswer("   \n ")).toBe("");

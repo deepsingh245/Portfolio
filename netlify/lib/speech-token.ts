@@ -1,17 +1,18 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { MAX_SPOKEN_CHARS } from "./spoken-answer";
+import { ABSOLUTE_MAX_SPOKEN_CHARS } from "./spoken-answer";
+import { getSpeechProfile } from "./tts-provider";
 
 /** How long a reply may be turned into audio after the chat function produced it. */
 export const SPEECH_TOKEN_TTL_MS = 15 * 60 * 1000;
 
 const signingKey = () => {
-  const secret = process.env.ELEVENLABS_API_KEY;
+  const secret = getSpeechProfile().secret;
   // Derived, so the provider key itself is never used as the MAC key and never leaves the server.
   return secret ? createHash("sha256").update("tts-binding:" + secret).digest() : null;
 };
 
-/** Voice is available only when both provider variables are present. */
-export const isSpeechConfigured = () => Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID);
+/** Voice is available only when a provider is fully configured. */
+export const isSpeechConfigured = () => getSpeechProfile().provider !== null;
 
 const toBase64Url = (value: Buffer | string) => Buffer.from(value).toString("base64url");
 
@@ -41,7 +42,7 @@ export const verifySpeech = (token: unknown, now = Date.now()): string | null =>
 
   try {
     const { t, e } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { t?: unknown; e?: unknown };
-    if (typeof t !== "string" || !t || t.length > MAX_SPOKEN_CHARS) return null;
+    if (typeof t !== "string" || !t || t.length > ABSOLUTE_MAX_SPOKEN_CHARS) return null;
     if (typeof e !== "number" || e < now) return null;
     return t;
   } catch {

@@ -27,6 +27,8 @@ const post = (body: unknown, ip = "9.9.9.9") =>
 beforeEach(() => {
   process.env.ELEVENLABS_API_KEY = "test-key";
   process.env.ELEVENLABS_VOICE_ID = "test-voice";
+  delete process.env.GOOGLE_TTS_API_KEY;
+  delete process.env.TTS_PROVIDER;
   resetRateLimitMemory();
   synthesizeSpeech.mockReset();
   synthesizeSpeech.mockResolvedValue({ audio: Buffer.from("mp3-bytes"), contentType: "audio/mpeg" });
@@ -51,7 +53,7 @@ describe("speech function", () => {
 
   it("rate limits per address", async () => {
     const token = signSpeech("Hello there.");
-    for (let i = 0; i < 3; i += 1) expect((await post({ token })).statusCode).toBe(200);
+    for (let i = 0; i < 6; i += 1) expect((await post({ token })).statusCode).toBe(200);
     const limited = await post({ token });
     expect(limited.statusCode).toBe(429);
     expect(Number(limited.headers["Retry-After"])).toBeGreaterThan(0);
@@ -84,7 +86,7 @@ describe("speech function", () => {
 
   it("is POST only and sends no wildcard CORS header", async () => {
     const response = await handler({ httpMethod: "GET", headers: {} } as unknown as HandlerEvent, {} as never);
-    expect(response?.statusCode).toBe(405);
+    expect((response as { statusCode: number }).statusCode).toBe(405);
     const ok = await post({ token: signSpeech("Hello there.") });
     expect(ok.headers["Access-Control-Allow-Origin"]).toBeUndefined();
   });

@@ -3,7 +3,8 @@ import fetch from "node-fetch";
 import { portfolioKnowledge } from "../../src/data/profile";
 import { MAX_CHAT_HISTORY } from "../../src/lib/chatbot";
 import { isSpeechConfigured, signSpeech } from "../lib/speech-token";
-import { MAX_SPOKEN_CHARS, toSpokenAnswer } from "../lib/spoken-answer";
+import { toSpokenAnswer } from "../lib/spoken-answer";
+import { getSpeechProfile } from "../lib/tts-provider";
 import type { ChatMessage, ChatRequestBody, ChatResponseBody } from "../../src/types/chat";
 
 const corsHeaders = {
@@ -13,6 +14,21 @@ const corsHeaders = {
 } as const;
 
 const fallbackQuestions = portfolioKnowledge.faqSeeds.slice(0, 4);
+
+const spokenAnswerRules = () => {
+  const { maxChars, maxSentences } = getSpeechProfile();
+  return Number.isFinite(maxSentences)
+    ? `
+Rules for spokenAnswer:
+- It is read aloud, so write it as natural speech: one or two short conversational sentences, at most ${maxChars} characters.
+- Keep the key point of the reply. No Markdown, no URLs, no code, no lists, no citations.
+`
+    : `
+Rules for spokenAnswer:
+- It is read aloud, so rewrite the whole reply as natural speech: keep every fact, use full sentences, at most ${maxChars} characters.
+- No Markdown, no URLs, no code, no bullet points or lists, no citations.
+`;
+};
 
 const buildPrompt = (messages: ChatMessage[], voice: boolean) => {
   const conversation = messages
@@ -37,11 +53,7 @@ Return valid JSON with this exact shape:
   "citations": ["Identity" | "Experience" | "Projects" | "Skills" | "Achievements" | "Resume"],
   "suggestedQuestions": ["string", "string", "string"]${voice ? ',\n  "spokenAnswer": "string"' : ""}
 }
-${voice ? `
-Rules for spokenAnswer:
-- It is read aloud, so write it as natural speech: one or two short conversational sentences, at most ${MAX_SPOKEN_CHARS} characters.
-- Keep the key point of the reply. No Markdown, no URLs, no code, no lists, no citations.
-` : ""}
+${voice ? spokenAnswerRules() : ""}
 Rules for citations:
 - Include only sections actually used.
 - Keep between 1 and 3 citations.
@@ -125,7 +137,7 @@ export const handler: Handler = async (event) => {
       };
     }
 
-    const prompt = buildPrompt(messages, payload.voice === true);
+    const prompt = buildPrompt(messages, payload.voice === true && isSpeechConfigured());
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
       {
@@ -142,7 +154,7 @@ export const handler: Handler = async (event) => {
             temperature: 0.2,
             topK: 24,
             topP: 0.8,
-            maxOutputTokens: 600,
+            maxOutputTokens: 900,
             responseMimeType: "application/json",
           },
         }),
@@ -175,8 +187,9 @@ export const handler: Handler = async (event) => {
 
     // Sanitise the model's spoken version (or derive one from the reply) and bind it to a token.
     // The text itself stays on the server; the speech function can only speak what is signed here.
+    const limits = getSpeechProfile();
     const speechToken = isSpeechConfigured()
-      ? signSpeech(toSpokenAnswer(spokenAnswer || parsed.reply) || toSpokenAnswer(parsed.reply))
+      ? signSpeech(toSpokenAnswer(spokenAnswer || parsed.reply, limits) || toSpokenAnswer(parsed.reply, limits))
       : null;
 
     return {

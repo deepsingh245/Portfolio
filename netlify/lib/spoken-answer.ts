@@ -1,6 +1,14 @@
-// ElevenLabs bills per character and the free plan is small, so replies are kept short.
+/** Conservative defaults (the frugal provider's limits); callers pass the active provider's limits. */
 export const MAX_SPOKEN_CHARS = 160;
-const MAX_SENTENCES = 2;
+const DEFAULT_MAX_SENTENCES = 2;
+/** Hard ceiling for any spoken text, whatever the provider. */
+export const ABSOLUTE_MAX_SPOKEN_CHARS = 1000;
+
+export interface SpokenLimits {
+  maxChars?: number;
+  /** Use Infinity to speak every sentence that fits. */
+  maxSentences?: number;
+}
 
 /** Words that end in a period without ending a sentence. */
 const ABBREVIATIONS = /(?:^|\s)(?:pvt|ltd|inc|co|corp|vs|mr|mrs|ms|dr|sr|jr|st|e\.g|i\.e|etc|approx)$/i;
@@ -66,13 +74,15 @@ const cutAtPhrase = (text: string, max: number) => {
  * Turn a written reply into one or two conversational sentences for speech:
  * no Markdown, links or code, capped at `max` characters, ending on a phrase boundary.
  */
-export const toSpokenAnswer = (input: string, max = MAX_SPOKEN_CHARS): string => {
+export const toSpokenAnswer = (input: string, limits: SpokenLimits = {}): string => {
+  const max = Math.min(limits.maxChars ?? MAX_SPOKEN_CHARS, ABSOLUTE_MAX_SPOKEN_CHARS);
+  const maxSentences = limits.maxSentences ?? DEFAULT_MAX_SENTENCES;
   const text = stripFormatting(input ?? "");
   if (!text) return "";
 
   const picked: string[] = [];
   let length = 0;
-  for (const sentence of dropInterjections(splitSentences(text)).slice(0, MAX_SENTENCES)) {
+  for (const sentence of dropInterjections(splitSentences(text)).slice(0, maxSentences)) {
     const next = length + (picked.length ? 1 : 0) + sentence.length;
     if (next > max) break;
     picked.push(sentence);

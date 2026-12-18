@@ -2,12 +2,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { checkRateLimit, hasSpeechBudget, monthlyCharBudget, recordSpeechSpend, resetRateLimitMemory } from "./rate-limit";
 
-beforeEach(() => resetRateLimitMemory());
+beforeEach(() => {
+  resetRateLimitMemory();
+  // Provider settings decide the default budget, so start from a clean environment.
+  for (const name of ["GOOGLE_TTS_API_KEY", "ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID", "TTS_PROVIDER", "TTS_MONTHLY_CHAR_BUDGET"]) delete process.env[name];
+});
 
 describe("checkRateLimit (memory fallback)", () => {
   it("allows a burst then blocks with a retry time", async () => {
     const now = 1_700_000_000_000;
-    for (let i = 0; i < 3; i += 1) expect((await checkRateLimit("1.2.3.4", undefined, now)).allowed).toBe(true);
+    for (let i = 0; i < 6; i += 1) expect((await checkRateLimit("1.2.3.4", undefined, now)).allowed).toBe(true);
     const blocked = await checkRateLimit("1.2.3.4", undefined, now);
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfter).toBeGreaterThan(0);
@@ -16,25 +20,25 @@ describe("checkRateLimit (memory fallback)", () => {
 
   it("tracks each address separately", async () => {
     const now = 1_700_000_000_000;
-    for (let i = 0; i < 3; i += 1) await checkRateLimit("1.2.3.4", undefined, now);
+    for (let i = 0; i < 6; i += 1) await checkRateLimit("1.2.3.4", undefined, now);
     expect((await checkRateLimit("5.6.7.8", undefined, now)).allowed).toBe(true);
   });
 
   it("opens again in the next minute window", async () => {
     const now = 1_700_000_000_000;
-    for (let i = 0; i < 3; i += 1) await checkRateLimit("1.2.3.4", undefined, now);
+    for (let i = 0; i < 6; i += 1) await checkRateLimit("1.2.3.4", undefined, now);
     expect((await checkRateLimit("1.2.3.4", undefined, now + 61_000)).allowed).toBe(true);
   });
 
   it("enforces the daily cap across minutes", async () => {
     const start = 1_700_000_000_000;
     let allowed = 0;
-    for (let minute = 0; minute < 20; minute += 1) {
-      for (let i = 0; i < 3; i += 1) {
+    for (let minute = 0; minute < 30; minute += 1) {
+      for (let i = 0; i < 6; i += 1) {
         if ((await checkRateLimit("1.2.3.4", undefined, start + minute * 60_000)).allowed) allowed += 1;
       }
     }
-    expect(allowed).toBe(15);
+    expect(allowed).toBe(40);
   });
 });
 

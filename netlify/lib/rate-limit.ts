@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { connectLambda, getStore } from "@netlify/blobs";
+import { getSpeechProfile } from "./tts-provider";
 
 export type BlobsEvent = Parameters<typeof connectLambda>[0];
 
@@ -11,12 +12,12 @@ export interface RateLimitResult {
 
 // Per visitor: a short burst limit and a daily limit (each reply is at most MAX_SPOKEN_CHARS characters).
 const WINDOWS = [
-  { name: "m", ms: 60_000, limit: 3 },
-  { name: "d", ms: 86_400_000, limit: 15 },
+  { name: "m", ms: 60_000, limit: 6 },
+  { name: "d", ms: 86_400_000, limit: 40 },
 ] as const;
 
-/** Site-wide characters per calendar month, kept under the provider's free allowance. */
-export const monthlyCharBudget = () => Number(process.env.TTS_MONTHLY_CHAR_BUDGET) || 8000;
+/** Site-wide characters per calendar month, kept under the active provider's free allowance. */
+export const monthlyCharBudget = () => getSpeechProfile().monthlyBudget;
 
 const monthKey = (now: number) => `budget:${new Date(now).toISOString().slice(0, 7)}`;
 
