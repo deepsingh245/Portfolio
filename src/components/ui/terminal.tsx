@@ -8,6 +8,7 @@ import {
   useState,
   type ComponentType,
   type RefAttributes,
+  type Ref,
 } from "react"
 import {
   motion,
@@ -229,6 +230,8 @@ interface TerminalProps {
   className?: string
   sequence?: boolean
   startOnView?: boolean
+  footer?: React.ReactNode
+  contentRef?: Ref<HTMLElement>
 }
 
 export const Terminal = ({
@@ -236,6 +239,8 @@ export const Terminal = ({
   className,
   sequence = true,
   startOnView = true,
+  footer,
+  contentRef,
 }: TerminalProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const isInView = useInView(containerRef as React.RefObject<Element>, {
@@ -283,10 +288,11 @@ export const Terminal = ({
         </div>
       </div>
       <pre className="min-h-0 flex-1 overflow-hidden p-4">
-        <code className="grid h-full gap-y-1 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words pr-1">
+        <code ref={contentRef} className="grid h-full gap-y-1 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words pr-1">
           {wrappedChildren}
         </code>
       </pre>
+      {footer}
     </div>
   )
 

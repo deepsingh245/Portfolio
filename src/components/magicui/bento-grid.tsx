@@ -1,181 +1,69 @@
-import { Github, Globe } from "lucide-react";
-import { ComponentPropsWithoutRef, ReactNode } from "react";
-
-import { Button } from "@/components/ui/button";
-import { useTheme } from "@/hooks/useTheme";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Badge } from "../ui/badge";
+import { projectAnchor } from "@/lib/project-anchor";
+import { compactFade, ProjectCover } from "@/components/projects/ProjectMedia";
+import type { Project } from "@/types/project";
 
 interface BentoGridProps extends ComponentPropsWithoutRef<"div"> {
   children: ReactNode;
-  className?: string;
 }
 
-interface BentoCardProps extends ComponentPropsWithoutRef<"div"> {
-  name: string;
-  className: string;
-  background: ReactNode;
-  Icon: React.ElementType;
-  description: string;
-  techStack: string[];
-  // href: string;
-  showButtonText: boolean;
-  liveHref?: string;
-  sourceHref?: string;
-  onClick?: () => void;
+const BentoGrid = ({ children, className, ...props }: BentoGridProps) => (
+  <div role="group" className={cn("grid w-full grid-cols-1 gap-4 md:grid-cols-2", className)} {...props}>
+    {children}
+  </div>
+);
+
+interface BentoCardProps {
+  project: Project;
+  onOpen: () => void;
+  index?: number;
 }
 
-const BentoGrid = ({ children, className, ...props }: BentoGridProps) => {
-  return (
-    <div
-      className={cn(
-        "grid w-full grid-flow-row-dense auto-rows-[20rem] grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-};
+/** Small card for the scrolling archive row: no description or links, the whole card opens the details. */
+const BentoCard = ({ project, onOpen, index = 0 }: BentoCardProps) => {
+  const Icon = project.Icon;
+  const cover = project.images?.[0];
 
-const BentoCard = ({
-  name,
-  className,
-  background,
-  Icon,
-  description,
-  techStack,
-  showButtonText,
-  liveHref,
-  sourceHref,
-  longDescription,
-  ...props
-}: BentoCardProps & { longDescription?: string }) => {
-  const { theme } = useTheme();
   return (
-    <div
-      key={name}
+    <article
+      id={projectAnchor(project.name)}
+      onClick={onOpen}
       className={cn(
-        "group relative col-span-1 flex min-w-0 flex-col justify-between overflow-hidden rounded-xl",
-        "transform-gpu bg-background border border-[color:var(--image-frame)] shadow-[var(--elevated-shadow)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset]",
-        className,
-        props.onClick && "cursor-pointer"
+        "group/card relative flex w-full min-w-0 scroll-mt-6 cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card",
+        "transition-[border-color,box-shadow,transform] duration-[var(--studio-duration-fast)] motion-reduce:transform-none",
+        "hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-[var(--elevated-shadow)]",
+        project.className
       )}
-      onClick={props.onClick}
-      {...props}
     >
-      <div>{background}</div>
-      <div className="p-4">
-        <div className="pointer-events-none z-10 flex transform-gpu flex-col gap-1 transition-all duration-300 lg:group-hover:-translate-y-10">
-          <Icon className="h-12 w-12 origin-left transform-gpu text-foreground transition-all duration-300 ease-in-out group-hover:scale-75" />
-          <h3 className="text-xl font-semibold text-foreground">
-            {name}
-          </h3>
-          <p className="max-w-lg text-muted-foreground text-sm">{description}</p>
-          <div className="flex gap-1 flex-wrap">
-            {techStack.map((skill, index) => (
-              <Badge
-                key={index}
-                {...(theme === "dark" ? { variant: "default" } : {})}
-                className="m-1 text-xs"
-              >
-                {skill}
-              </Badge>
-            ))}
-          </div>
+      <div data-reveal="clip" data-reveal-order={index % 4} className="project-preview-motion relative h-36 shrink-0 overflow-hidden bg-muted/30">
+        {cover && <ProjectCover src={cover.src} alt={project.name} fade={compactFade} />}
+      </div>
+      <div data-reveal="up" data-reveal-order={(index + 1) % 5} className="relative z-10 -mt-6 flex flex-1 flex-col px-5 pb-5 sm:px-6">
+        <div className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          <Icon className="size-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{project.category}</span>
         </div>
-        <div
-          className={cn(
-            "lg:hidden pointer-events-none flex w-full gap-4 translate-y-0 transform-gpu items-center transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
-          )}
-        >
-          {liveHref && (
-            <Button
-              variant="link"
-              formTarget="_blank"
-              asChild
-              size="sm"
-              className="pointer-events-auto p-0"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <a
-                href={liveHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1"
-              >
-                <Globe className="h-4 w-4" /> View live
-              </a>
-            </Button>
-          )}
-          {sourceHref && (
-            <Button
-              variant="link"
-              formTarget="_blank"
-              asChild
-              size="sm"
-              className="pointer-events-auto p-0"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <a
-                href={sourceHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1"
-              >
-                <Github className="h-4 w-4" /> View source
-              </a>
-            </Button>
+        <h3 className="text-lg font-bold leading-tight tracking-tight text-foreground">
+          {/* No handler here: the click bubbles to the card, which opens the details for mouse and keyboard alike. */}
+          <button
+            type="button"
+            aria-label={`View details for ${project.name}`}
+            className="text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            {project.name}
+          </button>
+        </h3>
+        <div role="group" className="mt-3 flex flex-wrap gap-1.5" aria-label="Technologies">
+          {project.techStack.slice(0, 3).map((tech) => (
+            <span key={tech} className="rounded-md border border-border bg-background/70 px-2 py-1 text-xs text-foreground/75">{tech}</span>
+          ))}
+          {project.techStack.length > 3 && (
+            <span className="px-1 py-1 text-xs text-muted-foreground">+{project.techStack.length - 3}</span>
           )}
         </div>
       </div>
-
-      <div
-        className={cn(
-          "hidden lg:flex pointer-events-none absolute bottom-0 w-full translate-y-10 transform-gpu items-center justify-start gap-6 p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
-        )}
-      >
-        {liveHref && (
-          <Button
-            variant="link"
-            asChild
-            size="sm"
-            className="pointer-events-auto p-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <a
-              href={liveHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1"
-            >
-              <Globe className="h-4 w-4" /> {showButtonText && "View live"}
-            </a>
-          </Button>
-        )}
-        {sourceHref && (
-          <Button
-            variant="link"
-            asChild
-            size="sm"
-            className="pointer-events-auto p-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <a
-              href={sourceHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1"
-            >
-              <Github className="h-4 w-4" /> {showButtonText && "View source"}
-            </a>
-          </Button>
-        )}
-      </div>
-
-      <div className="pointer-events-none absolute inset-0 transform-gpu transition-all duration-300 group-hover:bg-black/[.03] group-hover:dark:bg-neutral-800/10" />
-    </div>
+    </article>
   );
 };
 

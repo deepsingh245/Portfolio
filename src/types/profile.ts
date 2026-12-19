@@ -10,6 +10,8 @@ export interface ProfileIdentity {
   title: string;
   location: string;
   taglineWords: string[];
+  /** Hero headline quotes, typed one after another. The first is the default. */
+  headlineQuotes: string[];
   intro: string;
   summary: string;
   aboutBullets: string[];
@@ -38,6 +40,8 @@ export interface ExperienceEntry {
 
 export interface ProfileProject {
   name: string;
+  category: string;
+  featured: boolean;
   description: string;
   longDescription: string;
   timeline: string | null;
@@ -85,8 +89,11 @@ export interface SkillCategory {
 export interface Achievement {
   title: string;
   description: string;
-  icon: "trophy" | "star" | "code";
-  color: string;
+  /** Short display form used by the milestones timeline. `accent` is the highlighted tail of the headline. */
+  headline: { lead: string; accent: string };
+  event: string;
+  detail?: string;
+  art: "route" | "bike" | "dsa";
 }
 
 export interface ResumeFact {

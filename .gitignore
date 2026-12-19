@@ -28,3 +28,7 @@ Thumbs.db
 
 # Ignore function dependencies, but keep source
 netlify/functions/*/node_modules/
+
+# Security audit artifacts (keep local only)
+/security/
+/optimization/

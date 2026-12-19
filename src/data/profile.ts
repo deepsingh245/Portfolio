@@ -15,6 +15,12 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       "Designing",
       "Crafting",
     ],
+    headlineQuotes: [
+      "Building software with purpose.",
+      "Turning ideas into interfaces.",
+      "From pixels to production.",
+      "Made for people. Built to last.",
+    ],
     intro:
       "Frontend engineer who loves turning ideas into sleek, interactive experiences.",
     summary:
@@ -148,6 +154,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
   projects: [
     {
       name: "Kryvex",
+      category: "Web application",
+      featured: true,
       description:
         "Kryvex is a privacy-focused digital vault designed to securely organize passwords, credentials, documents, and sensitive personal information across devices.",
       longDescription:
@@ -170,8 +178,11 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "Offline-first storage and cloud synchronization",
         "Secure credential and document management",
       ],
-    }, {
+    },
+    {
       name: "LinkedLoom",
+      category: "SaaS",
+      featured: true,
       description:
         "LinkedLoom is an AI-powered social media management SaaS that helps creators and professionals generate, schedule, and publish content through automated workflows.",
       longDescription:
@@ -206,6 +217,8 @@ export const portfolioKnowledge: ChatbotKnowledge = {
     },
     {
       name: "MonWin",
+      category: "Desktop utility",
+      featured: true,
       description:
         "MonWin is a lightweight Windows desktop utility that brings real-time CPU, RAM, and GPU monitoring directly to the Windows taskbar.",
       longDescription:
@@ -226,8 +239,31 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "Native system integration and lightweight UI",
         "Standalone executable distribution",
       ],
-    }, {
+    },
+    {
+      name: "Attendify: Smart Attendance System",
+      category: "Web application",
+      featured: true,
+      description:
+        "A smart attendance system using face recognition to automatically identify students and mark attendance.",
+      longDescription:
+        "Attendify uses face recognition to automate classroom attendance and provides a dashboard for teachers to review reports and trends.",
+      timeline: "Sep 2023",
+      techStack: ["React", "Face Api", "Firebase", "NodeJS"],
+      liveHref: "https://atttendify.netlify.app",
+      sourceHref: "https://github.com/deepsingh245/attendify",
+      visual: "attendify",
+      icon: "scan-face",
+      featuredFor: [
+        "Applied AI features",
+        "Dashboard product design",
+        "Full-stack student tooling",
+      ],
+    },
+    {
       name: "Billety",
+      category: "Business software",
+      featured: false,
       description:
         "Billety is a smart and easy-to-use billing software that helps businesses create invoices, track payments, and manage customers effortlessly across desktop and mobile.",
       longDescription:
@@ -250,8 +286,11 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "TypeScript application architecture",
         "Business workflow tooling",
       ],
-    }, {
+    },
+    {
       name: "Client Trace - NPM",
+      category: "Developer tool",
+      featured: false,
       description:
         "NPM package for tracking client IP addresses and user agents.",
       longDescription:
@@ -267,8 +306,31 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "Node.js utility development",
         "Developer tooling",
       ],
-    }, {
+    },
+    {
+      name: "Hukumnama",
+      category: "Web application",
+      featured: false,
+      description:
+        "Hukumnama AI is an AI-powered Sikh scripture app that delivers the daily Hukumnama with translations, voice playback, quotes, and social sharing templates — powered by Gemini 2.5.",
+      longDescription:
+        "Hukumnama AI is a spiritual productivity app built with modern web technologies and Gemini 2.5. It delivers the daily Hukumnama (Sikh daily scripture) with multi-language support (Gurmukhi, Punjabi, English), voice narration, AI-generated summaries, sharable quote cards, status images, and video content. Designed for both personal reflection and social sharing workflows.",
+      timeline: null,
+      techStack: ["React", "Firebase", "Gemini AI", "TypeScript"],
+      liveHref: "https://hukumnama-ai.web.app/",
+      sourceHref: "https://github.com/deepsingh245/gurmat-vision",
+      visual: "hukumnama",
+      icon: "book-open",
+      featuredFor: [
+        "Independent product development",
+        "AI-powered spiritual application",
+        "Multi-language and voice interface design",
+      ],
+    },
+    {
       name: "CSSGrid Playground",
+      category: "Developer tool",
+      featured: false,
       description:
         "Interactive CSS Grid playground where users can build grids by clicking controls and see changes instantly.",
       longDescription:
@@ -285,41 +347,7 @@ export const portfolioKnowledge: ChatbotKnowledge = {
         "Vanilla web engineering",
       ],
     },
-    {
-      name: "Attendify: Smart Attendance System",
-      description:
-        "A smart attendance system using face recognition to automatically identify students and mark attendance.",
-      longDescription:
-        "Attendify uses face recognition to automate classroom attendance and provides a dashboard for teachers to review reports and trends.",
-      timeline: "Sep 2023",
-      techStack: ["React", "Face Api", "Firebase", "NodeJS"],
-      liveHref: "https://atttendify.netlify.app",
-      sourceHref: "https://github.com/deepsingh245/attendify",
-      visual: "attendify",
-      icon: "scan-face",
-      featuredFor: [
-        "Applied AI features",
-        "Dashboard product design",
-        "Full-stack student tooling",
-      ],
-    }, {
-      name: "Hukumnama",
-      description:
-        "Hukumnama AI is an AI-powered Sikh scripture app that delivers the daily Hukumnama with translations, voice playback, quotes, and social sharing templates — powered by Gemini 2.5.",
-      longDescription:
-        "Hukumnama AI is a spiritual productivity app built with modern web technologies and Gemini 2.5. It delivers the daily Hukumnama (Sikh daily scripture) with multi-language support (Gurmukhi, Punjabi, English), voice narration, AI-generated summaries, sharable quote cards, status images, and video content. Designed for both personal reflection and social sharing workflows.",
-      timeline: null,
-      techStack: ["React", "Firebase", "Gemini AI", "TypeScript"],
-      liveHref: "https://hukumnama-ai.web.app/",
-      sourceHref: "https://github.com/deepsingh245/gurmat-vision",
-      visual: "hukumnama",
-      icon: "book-open",
-      featuredFor: [
-        "Independent product development",
-        "AI-powered spiritual application",
-        "Multi-language and voice interface design",
-      ],
-    },],
+  ],
   skillCategories: [
     {
       title: "LANGUAGES",
@@ -373,22 +401,27 @@ export const portfolioKnowledge: ChatbotKnowledge = {
       title: "2nd Runner Up - Disrupt Hackathon, Unthinkable Solutions",
       description:
         "Ranked 2nd Runner Up out of 17 teams for delivering a production-ready AI travel-planning engine under 30 hours, combining real-time data aggregation, recommendations, and automated decision logic.",
-      icon: "trophy",
-      color: "text-yellow-500",
+      headline: { lead: "2nd", accent: "Runner Up" },
+      event: "Disrupt Hackathon · Unthinkable Solutions",
+      detail: "AI travel planner · 17 teams · Built in under 30 hours",
+      art: "route",
     },
     {
       title: "National Finalist, Jawaharlal Nehru National Science Exhibition",
       description:
         "Selected as a national candidate for engineering innovation; designed a kinetic-energy harvesting module enabling on-the-go mobile charging through mechanical-to-electrical conversion for cyclists.",
-      icon: "star",
-      color: "text-blue-500",
+      headline: { lead: "National", accent: "Finalist" },
+      event: "Jawaharlal Nehru National Science Exhibition",
+      detail: "Kinetic energy harvesting for bicycle charging",
+      art: "bike",
     },
     {
       title: "500+ DSA Questions Solved",
       description:
         "Solved 500+ data structures and algorithms questions across platforms like LeetCode and GeeksforGeeks, demonstrating strong problem-solving capability.",
-      icon: "code",
-      color: "text-green-500",
+      headline: { lead: "500+", accent: "DSA Questions Solved" },
+      event: "LeetCode and GeeksforGeeks",
+      art: "dsa",
     },
   ],
   resumeFacts: [
@@ -404,7 +437,3 @@ export const portfolioKnowledge: ChatbotKnowledge = {
     "What roles is Simrandeep best suited for?",
   ],
 };
-
-export const allSkillNames = portfolioKnowledge.skillCategories.flatMap((category) =>
-  category.skills.map((skill) => skill.name)
-);

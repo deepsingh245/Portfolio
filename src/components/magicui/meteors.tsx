@@ -25,6 +25,7 @@ export const Meteors = ({
   const [meteorStyles, setMeteorStyles] = useState<Array<React.CSSProperties>>(
     [],
   );
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const styles = [...new Array(number)].map(() => ({
@@ -39,15 +40,32 @@ export const Meteors = ({
     setMeteorStyles(styles);
   }, [number, minDelay, maxDelay, minDuration, maxDuration, angle]);
 
+  useEffect(() => {
+    const hero = document.getElementById("top");
+    if (!hero) return;
+    let heroVisible = false;
+    const update = () => setPlaying(heroVisible && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      update();
+    });
+    observer.observe(hero);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+
   return (
     <>
       {[...meteorStyles].map((style, idx) => (
         // Meteor Head
         <span
           key={idx}
-          style={{ ...style }}
+          style={{ ...style, animationPlayState: playing ? "running" : "paused" }}
           className={cn(
-            "pointer-events-none absolute size-0.5 rotate-[var(--angle)] animate-meteor rounded-full bg-zinc-500 shadow-[0_0_0_1px_#ffffff10]",
+            "pointer-events-none absolute size-0.5 rotate-[var(--angle)] animate-meteor motion-reduce:hidden rounded-full bg-zinc-500 shadow-[0_0_0_1px_#ffffff10]",
             className,
           )}
         >

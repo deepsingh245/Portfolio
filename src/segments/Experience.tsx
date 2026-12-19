@@ -1,30 +1,20 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Card, CardDescription } from "@/components/ui/card";
+import { useRef, useState } from "react";
+import { ArrowUpRight, BriefcaseIcon, ShieldCheckIcon, UsersIcon, ZapIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { portfolioKnowledge } from "@/data/profile";
-import type { ExperienceEntry, ExperienceProject } from "@/types/profile";
-import {
-  BriefcaseIcon,
-  CalendarIcon,
-  ChevronRightIcon,
-  ExternalLinkIcon,
-  FoldersIcon,
-  ShieldCheckIcon,
-  UsersIcon,
-  ZapIcon,
-} from "lucide-react";
-import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
-import { ImageCarousel } from "@/components/ui/image-carousel";
-import coreHrmsDashboard from "@/assets/images/core-hrms-dashboard.png";
-import coreHrmsCandidateLifecycle from "@/assets/images/core-hrms-candidate-lifecycle.png";
-import coreHrmsAiEvaluation from "@/assets/images/core-hrms-ai-evaluation.png";
-import ldgersLanding from "@/assets/images/ldgers-landing.png";
-import onTheSpotHero from "@/assets/images/onthespot-hero.png";
-import onTheSpotStackPlan from "@/assets/images/onthespot-stack-plan.png";
+import { Modal } from "@/components/ui/modal";
+import { AmbientLight, usePointerLight } from "@/components/magicui/ambient-light";
+import { portfolioKnowledge } from "@/data/profile";
+import { CaseStudyShowcase } from "@/components/experience/CaseStudyShowcase";
+import type { ExperienceEntry, ExperienceProject } from "@/types/profile";
+import coreHrmsDashboard from "@/assets/images/core-hrms-dashboard.webp";
+import coreHrmsCandidateLifecycle from "@/assets/images/core-hrms-candidate-lifecycle.webp";
+import coreHrmsAiEvaluation from "@/assets/images/core-hrms-ai-evaluation.webp";
+import ldgersLanding from "@/assets/images/ldgers-landing-optimized.webp";
+import onTheSpotHero from "@/assets/images/onthespot-hero-optimized.webp";
+import onTheSpotStackPlan from "@/assets/images/onthespot-stack-plan-optimized.webp";
 
-const experiences = portfolioKnowledge.experience;
+const [currentRole, ...previousRoles] = portfolioKnowledge.experience;
 
 const projectIcons: Record<ExperienceProject["icon"], typeof ShieldCheckIcon> = {
   shield: ShieldCheckIcon,
@@ -32,170 +22,129 @@ const projectIcons: Record<ExperienceProject["icon"], typeof ShieldCheckIcon> = 
   zap: ZapIcon,
 };
 
-// Kept here rather than in profile.ts, which the Netlify chat function also imports.
+// Assets stay out of profile.ts, which is also imported by the Netlify chat function.
 const projectImages: Record<string, string[]> = {
   "LDGERS Platform": [ldgersLanding],
-  "Core HRMS": [
-    coreHrmsDashboard,
-    coreHrmsCandidateLifecycle,
-    coreHrmsAiEvaluation,
-  ],
+  "Core HRMS": [coreHrmsDashboard, coreHrmsCandidateLifecycle, coreHrmsAiEvaluation],
   "OnTheSpotTradeFlex - On The Spot": [onTheSpotHero, onTheSpotStackPlan],
 };
 
+const SkillList = ({ skills }: { skills: string[] }) => (
+  <ul className="flex flex-wrap gap-2" aria-label="Technologies">
+    {skills.map((skill) => (
+      <li key={skill}>
+        <Badge variant="secondary" className="rounded-md border border-border/70 bg-secondary/60 px-2.5 py-1 text-xs font-medium text-foreground/80">
+          {skill}
+        </Badge>
+      </li>
+    ))}
+  </ul>
+);
+
 const Experience = () => {
-  const [selectedExperience, setSelectedExperience] =
-    useState<ExperienceEntry | null>(null);
+  const [selectedExperience, setSelectedExperience] = useState<ExperienceEntry | null>(null);
+  const currentRoleRef = useRef<HTMLElement>(null);
+  usePointerLight(currentRoleRef);
 
   return (
-    <Card className="flex flex-col items-start gap-4 border-x-0 border-t-0 p-6 border-b-2">
-      <p className="font-extrabold">Experience</p>
+    <section id="experience" aria-labelledby="experience-heading" className="studio-section scroll-mt-6 border-b-2 border-border">
+      <header data-reveal="up" className="mb-7 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            01 / Professional experience
+          </p>
+          <h2 id="experience-heading" className="studio-section-title">Engineering in practice.</h2>
+        </div>
+        <BriefcaseIcon className="hidden size-5 text-muted-foreground sm:block" aria-hidden="true" />
+      </header>
 
-      <div className="relative w-full ml-2 space-y-8 before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:-translate-x-px before:bg-gradient-to-b before:from-border before:via-border before:to-transparent">
-        {experiences.map((exp, index) => (
-          <motion.div
-            key={`${exp.company}-${exp.role}`}
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            viewport={{ once: true }}
-            className="relative flex items-start gap-6 group"
-          >
-            <div className="absolute left-0 mt-1.5 h-10 w-10 flex items-center justify-center rounded-full border border-border bg-background shadow-sm z-10 group-hover:border-primary transition-colors duration-300">
-              <BriefcaseIcon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+      {currentRole && (
+        <article ref={currentRoleRef} data-reveal="up" data-reveal-order="1" className="relative grid gap-7 overflow-hidden rounded-xl border border-border bg-card/70 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(260px,0.8fr)] lg:gap-10">
+          <AmbientLight />
+          <div className="relative z-10 flex min-w-0 flex-col items-start">
+            <div className="mb-6 flex w-full flex-wrap items-center justify-between gap-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Current role</span>
+              <span className="rounded-full border border-border px-3 py-1 text-xs text-foreground/80">{currentRole.period}</span>
             </div>
+            <h3 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[28px]">{currentRole.company}</h3>
+            <p className="mt-1 text-base font-medium text-foreground/90">{currentRole.role}</p>
+            <p className="mt-5 max-w-[60ch] text-[15px] leading-7 text-muted-foreground">{currentRole.description}</p>
+            <div className="mt-5"><SkillList skills={currentRole.skills} /></div>
+            {currentRole.projects && currentRole.projects.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-7 min-h-11 gap-2 rounded-md border-foreground/25 px-4 text-sm font-semibold hover:border-foreground/60"
+                onClick={() => setSelectedExperience(currentRole)}
+              >
+                Explore engineering work
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Button>
+            )}
+          </div>
 
-            <div className="flex-1 ml-12 pt-1 pb-4">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-2">
+          {currentRole.projects && currentRole.projects.length > 0 && (
+            <div className="relative z-10 flex min-w-0 flex-col border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Selected professional work</p>
+              <ul className="flex flex-1 flex-col divide-y divide-border">
+                {currentRole.projects.map((project, index) => {
+                  const ProjectIcon = projectIcons[project.icon];
+                  return (
+                    <li key={project.title} data-reveal="up" data-reveal-order={index % 4} className="flex min-w-0 flex-1 items-center gap-3 py-4">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background">
+                        <ProjectIcon className="size-4 text-foreground/70" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="mb-1 text-[10px] text-muted-foreground">0{index + 1} / {project.tag}</p>
+                        <h4 className="text-sm font-semibold leading-snug text-foreground">{project.title}</h4>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </article>
+      )}
+
+      {previousRoles.length > 0 && (
+        <div className="mt-9">
+          <h3 data-reveal="up" className="mb-3 text-base font-semibold text-foreground">Previous experience</h3>
+          <ol className="divide-y divide-border border-t border-border">
+            {previousRoles.map((role, index) => (
+              <li key={role.company + "-" + role.role} data-reveal="up" data-reveal-order={index % 4} className="grid gap-3 py-5 last:pb-0 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:gap-8">
+                <div className="flex flex-wrap items-start justify-between gap-2 md:block">
+                  <div>
+                    <h4 className="text-base font-semibold text-foreground">{role.company}</h4>
+                    <p className="text-sm text-foreground/80">{role.role}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground md:mt-2">{role.period}</p>
+                </div>
                 <div>
-                  <h3 className="text-lg font-bold inter tracking-tight text-foreground">
-                    {exp.role}
-                  </h3>
-                  <p className="text-sm font-semibold text-primary">
-                    {exp.company}
-                  </p>
+                  <p className="mb-3 max-w-[70ch] text-sm leading-6 text-muted-foreground">{role.description}</p>
+                  <SkillList skills={role.skills} />
+                  {role.projects && role.projects.length > 0 && (
+                    <Button type="button" variant="link" className="mt-3 h-auto p-0 text-sm no-underline hover:no-underline" onClick={() => setSelectedExperience(role)}>
+                      Explore projects <ArrowUpRight className="ml-1 size-4" aria-hidden="true" />
+                    </Button>
+                  )}
                 </div>
-                <div className="flex items-center gap-2 px-3 py-1 w-fit rounded-full bg-secondary text-secondary-foreground border border-border text-[10px] font-mono uppercase tracking-widest whitespace-nowrap">
-                  <CalendarIcon className="w-3 h-3" />
-                  {exp.period}
-                </div>
-              </div>
-
-              <CardDescription className="text-sm leading-relaxed mb-4 max-w-2xl inter">
-                {exp.description}
-              </CardDescription>
-
-              <div className="flex flex-wrap gap-2 mb-4">
-                {exp.skills.map((skill) => (
-                  <Badge
-                    key={skill}
-                    variant="secondary"
-                    className="text-[10px] bg-secondary/50 border-border/50"
-                  >
-                    {skill}
-                  </Badge>
-                ))}
-              </div>
-
-              {exp.projects && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8 gap-2 text-xs font-bold border-primary/20 hover:bg-primary/5 hover:border-primary/40 transition-all"
-                  onClick={() => setSelectedExperience(exp)}
-                >
-                  <FoldersIcon className="w-3.5 h-3.5" />
-                  Explore Projects
-                  <ExternalLinkIcon className="w-3.5 h-3.5 opacity-50" />
-                </Button>
-              )}
-            </div>
-          </motion.div>
-        ))}
-      </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
       <Modal
         isOpen={!!selectedExperience}
         onClose={() => setSelectedExperience(null)}
-        className="p-0 bg-background border-border max-w-6xl shadow-2xl overflow-hidden"
+        ariaLabel="Professional engineering case studies"
+        scrollable={false}
+        fullscreen
       >
-        {selectedExperience && (
-          <div className="flex h-[85vh] flex-col bg-background dark:bg-[#030303]">
-            <div className="px-8 py-4 pr-16 border-b border-border flex shrink-0 items-center justify-between">
-              <div>
-                <h2 className="text-[10px] font-black tracking-[0.3em] text-primary uppercase mb-1">
-                  Selected Projects
-                </h2>
-                <h3 className="text-xl font-bold inter tracking-tight text-foreground">
-                  {selectedExperience.company}
-                </h3>
-              </div>
-            </div>
-
-            <div className="px-8 py-6 flex-1 min-h-0 overflow-x-auto overflow-y-hidden custom-scrollbar flex gap-6">
-              {selectedExperience.projects?.map((project, pIdx) => {
-                const ProjectIcon = projectIcons[project.icon];
-
-                return (
-                  <motion.div
-                    key={`${project.title}-${pIdx}`}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: pIdx * 0.1 }}
-                    className="min-w-[320px] md:min-w-[400px] h-full min-h-0 bg-card/50 dark:bg-neutral-900/40 border border-border rounded-3xl p-8 flex flex-col hover:border-primary/30 transition-colors group/p"
-                  >
-                    <div className="flex flex-1 min-h-0 flex-col">
-                      <div className="flex shrink-0 items-center gap-3 mb-4">
-                        <div className="h-10 w-10 shrink-0 rounded-xl bg-secondary border border-border flex items-center justify-center group-hover/p:border-primary/50 transition-colors">
-                          <ProjectIcon className="w-5 h-5 text-foreground group-hover/p:text-primary transition-colors" />
-                        </div>
-                        <h3 className="text-xl font-bold leading-tight text-foreground tracking-tight">
-                          {project.title}
-                        </h3>
-                      </div>
-
-                      <div className="relative mb-5 shrink-0">
-                        <ImageCarousel
-                          images={project.images ?? projectImages[project.title]}
-                          alt={project.title}
-                        />
-                        <span className="pointer-events-none absolute left-2 top-2 z-10 text-[9px] font-bold tracking-widest text-muted-foreground border border-border bg-background/80 backdrop-blur px-2.5 py-0.5 rounded-full uppercase">
-                          {project.tag}
-                        </span>
-                      </div>
-
-                      <ul className="space-y-4 mb-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-2">
-                        {project.description.map((item, iIdx) => (
-                          <li
-                            key={iIdx}
-                            className="text-sm text-muted-foreground leading-relaxed flex gap-3"
-                          >
-                            <span className="h-1.5 w-1.5 rounded-full bg-primary flex-shrink-0 mt-1.5 shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="flex shrink-0 flex-wrap gap-2 pt-4 border-t border-border">
-                      {project.tech.map((tech) => (
-                        <Badge
-                          key={tech}
-                          variant="secondary"
-                          className="text-[9px] font-black tracking-widest uppercase bg-secondary/80 border-border/50"
-                        >
-                          {tech}
-                        </Badge>
-                      ))}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {selectedExperience && <CaseStudyShowcase experience={selectedExperience} images={projectImages} />}
       </Modal>
-    </Card>
+    </section>
   );
 };
 

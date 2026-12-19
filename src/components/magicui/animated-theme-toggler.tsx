@@ -10,7 +10,9 @@ type props = {
 };
 
 export const AnimatedThemeToggler = ({ className }: props) => {
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(true);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() =>
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+  );
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
   // Initialize theme state from document
@@ -24,8 +26,9 @@ export const AnimatedThemeToggler = ({ className }: props) => {
 
     // Check if View Transitions API is supported
     const supportsViewTransitions = "startViewTransition" in document;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (supportsViewTransitions) {
+    if (supportsViewTransitions && !reducedMotion) {
       // Use View Transitions API for smooth animation
       await document.startViewTransition(() => {
         flushSync(() => {
@@ -51,8 +54,8 @@ export const AnimatedThemeToggler = ({ className }: props) => {
           ],
         },
         {
-          duration: 500,
-          easing: "ease-in-out",
+          duration: 320,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
           pseudoElement: "::view-transition-new(root)",
         }
       );
@@ -68,7 +71,7 @@ export const AnimatedThemeToggler = ({ className }: props) => {
       ref={buttonRef}
       onClick={changeTheme}
       className={cn(
-        "p-3 rounded-lg border border-border hover:bg-accent transition-all duration-300 shadow-lg hover:shadow-xl",
+        "p-3 rounded-lg border border-border hover:bg-accent transition-colors duration-[var(--studio-duration-fast)] shadow-lg",
         "flex items-center justify-center cursor-pointer",
         className
       )}

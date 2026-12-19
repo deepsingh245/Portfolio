@@ -32,12 +32,12 @@ export const ImageCarousel = ({ images, alt, className }: ImageCarouselProps) =>
   }, [emblaApi, onSelect]);
 
   const arrowClass =
-    "absolute top-1/2 -translate-y-1/2 z-10 h-7 w-7 flex items-center justify-center rounded-full bg-background/80 border border-border text-foreground opacity-0 group-hover/carousel:opacity-100 transition-opacity hover:bg-background";
+    "absolute top-1/2 -translate-y-1/2 z-10 size-11 flex items-center justify-center rounded-full bg-background/90 border border-border text-foreground transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
   return (
     <div
       className={cn(
-        "group/carousel relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-muted/30",
+        "group/carousel relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-muted/30",
         className
       )}
     >
@@ -48,9 +48,12 @@ export const ImageCarousel = ({ images, alt, className }: ImageCarouselProps) =>
               {slides ? (
                 <img
                   loading="lazy"
+                  decoding="async"
+                  width={1200}
+                  height={675}
                   src={slides[i]}
                   alt={`${alt} screenshot ${i + 1}`}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 via-background to-muted/40">
@@ -80,18 +83,18 @@ export const ImageCarousel = ({ images, alt, className }: ImageCarouselProps) =>
           >
             <ChevronRightIcon className="h-4 w-4" />
           </button>
-          <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+          <div role="group" aria-label="Choose image" className="absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 gap-0.5 rounded-t-lg bg-background/75 px-1">
             {Array.from({ length: count }).map((_, i) => (
               <button
                 key={i}
                 type="button"
                 aria-label={`Go to image ${i + 1}`}
+                aria-current={i === selected ? "true" : undefined}
                 onClick={() => emblaApi?.scrollTo(i)}
-                className={cn(
-                  "h-1.5 rounded-full transition-all",
-                  i === selected ? "w-4 bg-primary" : "w-1.5 bg-foreground/30"
-                )}
-              />
+                className="flex size-8 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <span aria-hidden="true" className={cn("h-1.5 rounded-full transition-all", i === selected ? "w-4 bg-primary" : "w-1.5 bg-foreground/30")} />
+              </button>
             ))}
           </div>
         </>
