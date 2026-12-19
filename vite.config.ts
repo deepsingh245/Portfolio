@@ -26,6 +26,19 @@ const preloadHeroPortraits = (): Plugin => ({
   },
 });
 
+const injectProdCsp = (): Plugin => ({
+  name: "inject-prod-csp",
+  apply: "build",
+  transformIndexHtml(html) {
+    const policy =
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+    return html.replace(
+      "</head>",
+      `  <meta http-equiv="Content-Security-Policy" content="${policy}" />\n</head>`
+    );
+  },
+});
+
 // https://vitejs.dev/config/
 export default defineConfig({
   build: {
@@ -49,7 +62,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), tailwindcss(), preloadHeroPortraits()],
+  plugins: [react(), tailwindcss(), preloadHeroPortraits(), injectProdCsp()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
