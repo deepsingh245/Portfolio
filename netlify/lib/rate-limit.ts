@@ -10,20 +10,42 @@ export interface RateLimitResult {
   retryAfter: number;
 }
 
+export interface RateLimitWindow {
+  readonly name: string;
+  readonly ms: number;
+  readonly limit: number;
+}
+
 // Per visitor: a short burst limit and a daily limit (each reply is at most MAX_SPOKEN_CHARS characters).
-const WINDOWS = [
+const SPEECH_WINDOWS: readonly RateLimitWindow[] = [
   { name: "m", ms: 60_000, limit: 6 },
   { name: "d", ms: 86_400_000, limit: 40 },
-] as const;
+];
+
+export const CHAT_WINDOWS: readonly RateLimitWindow[] = [
+  { name: "m", ms: 60_000, limit: 12 },
+  { name: "d", ms: 86_400_000, limit: 80 },
+];
+
+export const CONTACT_WINDOWS: readonly RateLimitWindow[] = [
+  { name: "m", ms: 60_000, limit: 3 },
+  { name: "d", ms: 86_400_000, limit: 10 },
+];
 
 /** Site-wide characters per calendar month, kept under the active provider's free allowance. */
 export const monthlyCharBudget = () => getSpeechProfile().monthlyBudget;
 
-const monthKey = (now: number) => `budget:${new Date(now).toISOString().slice(0, 7)}`;
+export const monthlyChatBudget = () => {
+  const raw = process.env.CHAT_MONTHLY_REQUEST_BUDGET;
+  const parsed = raw !== undefined && raw.trim() !== "" ? Number(raw) : Number.NaN;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 10_000;
+};
+
+const monthKey = (prefix: string, now: number) => `${prefix}:${new Date(now).toISOString().slice(0, 7)}`;
 
 const memory = new Map<string, number>();
 
-const hashIp = (ip: string) => createHash("sha256").update(ip).digest("hex").slice(0, 32);
+export const hashIp = (ip: string) => createHash("sha256").update(ip || "unknown").digest("hex").slice(0, 32);
 
 interface Counter {
   get(key: string): Promise<number>;
@@ -40,6 +62,8 @@ const memoryCounter: Counter = {
     memory.delete(key);
   },
 };
+
+const isDeployedNetlify = () => Boolean(process.env.CONTEXT && process.env.NETLIFY_DEV !== "true");
 
 const blobCounter = (event?: BlobsEvent): Counter | null => {
   try {
@@ -64,21 +88,48 @@ const blobCounter = (event?: BlobsEvent): Counter | null => {
   }
 };
 
+/** Runs against Blobs when available; fails closed in deployed Netlify if Blobs fails, else uses memory. */
+const withCounter = async <T>(
+  event: BlobsEvent | undefined,
+  run: (counter: Counter) => Promise<T>,
+  onProdFailure?: () => T
+): Promise<T> => {
+  const blobs = blobCounter(event);
+  if (blobs) {
+    try {
+      return await run(blobs);
+    } catch (error) {
+      console.error("Rate limit store failed", error);
+      if (isDeployedNetlify() && onProdFailure) return onProdFailure();
+    }
+  } else if (isDeployedNetlify() && onProdFailure) {
+    console.error("Rate limit store unavailable in deployed Netlify environment");
+    return onProdFailure();
+  }
+  return run(memoryCounter);
+};
+
 /**
- * Fixed-window per-IP limit, stored in Netlify Blobs so it holds across function instances.
- * Counters are read-then-written (not atomic), so treat the limit as best effort. When Blobs is
- * unavailable it degrades to an in-memory counter instead of failing the request.
+ * Fixed-window per-IP limit scoped by endpoint name, stored in Netlify Blobs so it holds across instances.
+ * Fails closed in deployed Netlify if Blobs is unavailable.
  */
-export const checkRateLimit = async (
+export const checkScopedRateLimit = async (
+  scope: string,
   ip: string,
+  windows: readonly RateLimitWindow[],
   event?: BlobsEvent,
   now = Date.now()
 ): Promise<RateLimitResult> => {
-  const id = hashIp(ip || "unknown");
+  const id = hashIp(ip);
   const run = async (counter: Counter): Promise<RateLimitResult> => {
-    const slots = WINDOWS.map((window) => {
+    const slots = windows.map((window) => {
       const index = Math.floor(now / window.ms);
-      return { ...window, key: `${id}:${window.name}:${index}`, previous: `${id}:${window.name}:${index - 1}`, resetIn: Math.ceil(((index + 1) * window.ms - now) / 1000) };
+      return {
+        ...window,
+        key: `${scope}:${id}:${window.name}:${index}`,
+        previous: `${scope}:${id}:${window.name}:${index - 1}`,
+        resetIn: Math.ceil(((index + 1) * window.ms - now) / 1000),
+      };
     });
     const counts = await Promise.all(slots.map((slot) => counter.get(slot.key)));
     const blocked = slots.find((slot, i) => counts[i] >= slot.limit);
@@ -89,31 +140,39 @@ export const checkRateLimit = async (
     return { allowed: true, retryAfter: 0 };
   };
 
-  return withCounter(event, run);
+  return withCounter(event, run, () => ({ allowed: false, retryAfter: 60 }));
 };
 
-/** Runs against Blobs when available, otherwise (or if Blobs fails) against in-memory counters. */
-const withCounter = async <T>(event: BlobsEvent | undefined, run: (counter: Counter) => Promise<T>): Promise<T> => {
-  const blobs = blobCounter(event);
-  if (blobs) {
-    try {
-      return await run(blobs);
-    } catch (error) {
-      console.error("Rate limit store failed, using memory", error);
-    }
-  }
-  return run(memoryCounter);
-};
+export const checkRateLimit = (ip: string, event?: BlobsEvent, now = Date.now()) =>
+  checkScopedRateLimit("speech", ip, SPEECH_WINDOWS, event, now);
 
 /** True while this month's spoken characters plus `characters` still fit in the budget. */
 export const hasSpeechBudget = (characters: number, event?: BlobsEvent, now = Date.now()) =>
-  withCounter(event, async (counter) => (await counter.get(monthKey(now))) + characters <= monthlyCharBudget());
+  withCounter(
+    event,
+    async (counter) => (await counter.get(monthKey("budget", now))) + characters <= monthlyCharBudget(),
+    () => false
+  );
 
-/** Record characters actually synthesized. Non-atomic, so the default budget leaves headroom. */
+/** Record characters actually synthesized. */
 export const recordSpeechSpend = (characters: number, event?: BlobsEvent, now = Date.now()) =>
   withCounter(event, async (counter) => {
-    const key = monthKey(now);
+    const key = monthKey("budget", now);
     await counter.set(key, (await counter.get(key)) + characters);
+  });
+
+/** True while this month's chat requests still fit in the monthly chat budget. */
+export const hasChatBudget = (event?: BlobsEvent, now = Date.now()) =>
+  withCounter(
+    event,
+    async (counter) => (await counter.get(monthKey("chat-budget", now))) + 1 <= monthlyChatBudget(),
+    () => false
+  );
+
+export const recordChatSpend = (event?: BlobsEvent, now = Date.now()) =>
+  withCounter(event, async (counter) => {
+    const key = monthKey("chat-budget", now);
+    await counter.set(key, (await counter.get(key)) + 1);
   });
 
 /** Test helper. */

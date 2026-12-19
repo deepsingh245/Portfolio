@@ -1,4 +1,5 @@
 import type { Handler } from "@netlify/functions";
+import { clientIp, jsonResponse, parseJsonBody } from "../lib/http";
 import { checkRateLimit, hasSpeechBudget, recordSpeechSpend, type BlobsEvent } from "../lib/rate-limit";
 import { verifySpeech } from "../lib/speech-token";
 import { synthesizeSpeech, TtsConfigError, TtsProviderError } from "../lib/tts-provider";
@@ -6,32 +7,23 @@ import { synthesizeSpeech, TtsConfigError, TtsProviderError } from "../lib/tts-p
 // No CORS headers on purpose: only this site's own pages should read the audio.
 const jsonHeaders = { "Content-Type": "application/json", "Cache-Control": "no-store" } as const;
 
-const fail = (statusCode: number, error: string, extra: Record<string, string> = {}) => ({
-  statusCode,
-  headers: { ...jsonHeaders, ...extra },
-  body: JSON.stringify({ error }),
-});
-
-const clientIp = (headers: Record<string, string | undefined>) =>
-  headers["x-nf-client-connection-ip"] || headers["x-forwarded-for"]?.split(",")[0]?.trim() || "unknown";
+const fail = (statusCode: number, error: string, extra: Record<string, string> = {}) =>
+  jsonResponse(statusCode, { error }, { ...jsonHeaders, ...extra });
 
 export const handler: Handler = async (event) => {
   if (event.httpMethod !== "POST") return fail(405, "Method Not Allowed", { Allow: "POST" });
 
-  let token: unknown;
-  try {
-    token = (JSON.parse(event.body || "{}") as { token?: unknown }).token;
-  } catch {
-    return fail(400, "Invalid request");
-  }
+  const parsed = parseJsonBody<{ token?: unknown }>(event, 4_096);
+  if (!parsed.ok) return fail(parsed.statusCode === 413 ? 400 : parsed.statusCode, "Invalid request");
 
-  // Only text signed by the chat function can be spoken; there is no way to pass raw text.
-  const text = verifySpeech(token);
+  const ip = clientIp(event.headers);
+  // Only text signed by the chat function for this client IP can be spoken; raw text is rejected.
+  const text = verifySpeech(parsed.data.token, Date.now(), ip);
   if (!text) return fail(400, "This reply can no longer be spoken. Ask again.");
 
   // Netlify adds `blobs` to the event at runtime; the Handler type does not declare it.
   const blobsEvent = event as unknown as BlobsEvent;
-  const limit = await checkRateLimit(clientIp(event.headers), blobsEvent);
+  const limit = await checkRateLimit(ip, blobsEvent);
   if (!limit.allowed) return fail(429, "Voice limit reached", { "Retry-After": String(limit.retryAfter) });
 
   // The provider plan is character-metered, so stop before the monthly allowance runs out.

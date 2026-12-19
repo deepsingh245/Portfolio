@@ -69,4 +69,12 @@ describe("speech tokens", () => {
     expect(isSpeechConfigured()).toBe(false);
     expect(signSpeech("Hello there.")).toBeNull();
   });
+
+  it("binds tokens to client IP when provided and rejects mismatched IPs", () => {
+    const now = Date.now();
+    const token = signSpeech("Hello there.", now, "203.0.113.10")!;
+    expect(verifySpeech(token, now, "203.0.113.10")).toBe("Hello there.");
+    expect(verifySpeech(token, now, "203.0.113.11")).toBeNull();
+    expect(verifySpeech(token, now)).toBeNull();
+  });
 });

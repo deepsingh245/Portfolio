@@ -61,10 +61,12 @@ describe("speech provider selection", () => {
     expect(getSpeechProfile().provider).toBe("google");
   });
 
-  it("lets TTS_MONTHLY_CHAR_BUDGET override the default budget", () => {
+  it("lets TTS_MONTHLY_CHAR_BUDGET override the default budget, including 0 to pause", () => {
     process.env.GOOGLE_TTS_API_KEY = "g";
     expect(getSpeechProfile().monthlyBudget).toBe(800_000);
     process.env.TTS_MONTHLY_CHAR_BUDGET = "5000";
     expect(getSpeechProfile().monthlyBudget).toBe(5000);
+    process.env.TTS_MONTHLY_CHAR_BUDGET = "0";
+    expect(getSpeechProfile().monthlyBudget).toBe(0);
   });
 });

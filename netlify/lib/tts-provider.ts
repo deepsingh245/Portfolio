@@ -43,7 +43,9 @@ const selectProvider = (): SpeechProvider | null => {
 export const getSpeechProfile = (): SpeechProfile => {
   const provider = selectProvider();
   const limits = LIMITS[provider ?? "elevenlabs"];
-  const monthlyBudget = Number(process.env.TTS_MONTHLY_CHAR_BUDGET) || limits.monthlyBudget;
+  const rawBudget = process.env.TTS_MONTHLY_CHAR_BUDGET;
+  const parsedBudget = rawBudget !== undefined && rawBudget.trim() !== "" ? Number(rawBudget) : Number.NaN;
+  const monthlyBudget = Number.isFinite(parsedBudget) && parsedBudget >= 0 ? parsedBudget : limits.monthlyBudget;
   const secret =
     provider === "google" ? process.env.GOOGLE_TTS_API_KEY ?? null : provider === "elevenlabs" ? process.env.ELEVENLABS_API_KEY ?? null : null;
   return { provider, secret, ...limits, monthlyBudget };
