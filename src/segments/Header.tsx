@@ -5,8 +5,8 @@ import { TypingAnimation } from "@/components/magicui/typing-animation";
 import { portfolioKnowledge } from "@/data/profile";
 import { useTheme } from "@/hooks/useTheme";
 
-const deepWhite = new URL("../assets/images/deep-white.png", import.meta.url).href;
-const deep = new URL("../assets/images/deep.png", import.meta.url).href;
+import deep from "@/assets/images/deep.webp";
+import deepWhite from "@/assets/images/deep-white.webp";
 
 const Header = () => {
   const { theme } = useTheme();

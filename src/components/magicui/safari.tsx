@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react"
+import { useId, type HTMLAttributes, type ReactNode } from "react"
 
 // Source: Magic UI Safari (MIT), https://magicui.design/docs/components/safari
 // Changes: accepts `children` as the screen content (for carousels), and the frame never blocks pointer events.
@@ -37,6 +37,10 @@ export function Safari({
   style,
   ...props
 }: SafariProps) {
+  const uid = useId()
+  const safariPunchId = `safariPunch-${uid}`
+  const path0Id = `path0-${uid}`
+  const roundedBottomId = `roundedBottom-${uid}`
   const hasVideo = !!videoSrc
   const hasMedia = hasVideo || !!imageSrc || !!children
 
@@ -109,11 +113,12 @@ export function Safari({
         viewBox={`0 0 ${SAFARI_WIDTH} ${SAFARI_HEIGHT}`}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 size-full"
         style={{ transform: "translateZ(0)" }}
       >
         <defs>
-          <mask id="safariPunch" maskUnits="userSpaceOnUse">
+          <mask id={safariPunchId} maskUnits="userSpaceOnUse">
             <rect
               x="0"
               y="0"
@@ -127,11 +132,11 @@ export function Safari({
             />
           </mask>
 
-          <clipPath id="path0">
+          <clipPath id={path0Id}>
             <rect width={SAFARI_WIDTH} height={SAFARI_HEIGHT} fill="white" />
           </clipPath>
 
-          <clipPath id="roundedBottom">
+          <clipPath id={roundedBottomId}>
             <path
               d="M1 52H1201V741C1201 747.075 1196.08 752 1190 752H12C5.92486 752 1 747.075 1 741V52Z"
               fill="white"
@@ -140,8 +145,8 @@ export function Safari({
         </defs>
 
         <g
-          clipPath="url(#path0)"
-          mask={hasMedia ? "url(#safariPunch)" : undefined}
+          clipPath={`url(#${path0Id})`}
+          mask={hasMedia ? `url(#${safariPunchId})` : undefined}
         >
           <path
             d="M0 52H1202V741C1202 747.627 1196.63 753 1190 753H12C5.37258 753 0 747.627 0 741V52Z"

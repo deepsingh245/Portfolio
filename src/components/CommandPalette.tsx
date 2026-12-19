@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { portfolioKnowledge } from "@/data/profile";
 import { projectAnchor } from "@/lib/project-anchor";
@@ -89,9 +89,6 @@ export const CommandPalette = ({ onClose, isOpen }: { onClose: () => void; isOpe
 
     requestAnimationFrame(() => {
       const element = document.getElementById(command.target);
-      if (command.kind === "skills") {
-        element?.querySelector("details")?.setAttribute("open", "");
-      }
       window.location.hash = command.target;
       const focusTarget = element?.querySelector<HTMLElement>("h1, h2, h3, summary") ?? element;
       if (focusTarget) {
@@ -111,9 +108,10 @@ export const CommandPalette = ({ onClose, isOpen }: { onClose: () => void; isOpe
       onClose={onClose}
       ariaLabel="Search portfolio"
       initialFocusRef={inputRef}
+      showCloseButton={false}
       className="max-w-xl rounded-lg p-0"
     >
-      <div className="flex items-center gap-3 border-b border-border px-4 py-4">
+      <div className="flex items-center gap-2 border-b border-border py-1.5 pl-4 pr-1.5">
         <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input
           ref={inputRef}
@@ -139,9 +137,17 @@ export const CommandPalette = ({ onClose, isOpen }: { onClose: () => void; isOpe
           }}
           placeholder="Search sections, projects, technologies..."
           aria-label="Search sections, projects, and technologies"
-          className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
         />
-        <kbd className="hidden font-sans rounded border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline">Esc</kbd>
+        <kbd className="hidden shrink-0 font-sans rounded border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline">Esc</kbd>
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <X className="size-4" aria-hidden="true" />
+          <span className="sr-only">Close</span>
+        </button>
       </div>
       <div id="portfolio-command-results" role="listbox" aria-label="Search results" className="max-h-[min(55vh,420px)] overflow-y-auto p-2">
         {results.length ? results.map((command, index) => (

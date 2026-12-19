@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType, type RefAttributes } from "react";
-import { motion, useInView, useReducedMotion, type HTMLMotionProps } from "motion/react";
+import { useEffect, useRef, useState, type HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 type TypingElement = "span" | "p" | "h1" | "h2" | "h3" | "div";
-type TypingMotionComponent = ComponentType<Omit<HTMLMotionProps<"span">, "ref"> & RefAttributes<HTMLElement>>;
 
-export interface TypingAnimationProps extends Omit<HTMLMotionProps<"span">, "children"> {
+export interface TypingAnimationProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   children: string;
   className?: string;
   duration?: number;
@@ -14,7 +12,7 @@ export interface TypingAnimationProps extends Omit<HTMLMotionProps<"span">, "chi
   startOnView?: boolean;
   showCursor?: boolean;
   cursorClassName?: string;
-  /** With two or more words it loops: type, hold, erase, then type the next one. `children` should be the first word. */
+  /** With two or more words it loops: hold first word on paint, erase, then type the next one. */
   words?: string[];
   /** How long a finished word stays on screen, in ms. */
   pauseDelay?: number;
@@ -22,9 +20,12 @@ export interface TypingAnimationProps extends Omit<HTMLMotionProps<"span">, "chi
   deleteSpeed?: number;
 }
 
-type Phase = "start" | "typing" | "holding" | "erasing" | "gap";
+type Phase = "typing" | "holding" | "erasing" | "gap";
 
-/** Magic UI-style character typing animation with accessible full-text fallback and reduced-motion support. */
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+
+/** Character typing animation with immediate first-word paint, visibility pausing, and reduced-motion support. */
 export function TypingAnimation({
   children,
   className,
@@ -39,36 +40,50 @@ export function TypingAnimation({
   deleteSpeed = 22,
   ...props
 }: TypingAnimationProps) {
-  const reducedMotion = useReducedMotion() === true;
+  const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
   const elementRef = useRef<HTMLElement | null>(null);
-  const isInView = useInView(elementRef as React.RefObject<Element>, {
-    amount: 0.3,
-    once: true,
-  });
+  const [onScreen, setOnScreen] = useState(true);
+  const [hasBeenInView, setHasBeenInView] = useState(!startOnView);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!mq) return;
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    const el = elementRef.current;
+    if (!el || typeof window.IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setOnScreen(entry.isIntersecting);
+        if (entry.isIntersecting) setHasBeenInView(true);
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const rotating = !reducedMotion && !!words && words.length > 1;
+  // Start with the first headline already visible so LCP text paints on frame 1 with zero initial timers.
+  const [phase, setPhase] = useState<Phase>("holding");
+  const [wordIndex, setWordIndex] = useState(0);
+  const [count, setCount] = useState(() => (words?.[0]?.length ?? children.length));
 
   const [displayedCount, setDisplayedCount] = useState<number>(() =>
-    reducedMotion ? children.length : 0
+    reducedMotion || rotating ? children.length : 0
   );
   const [started, setStarted] = useState<boolean>(reducedMotion);
-
-  const shouldStart = !startOnView || isInView;
-
-  // Rotating mode: a small state machine driven by one timeout per step. It pauses while off screen.
-  const rotating = !reducedMotion && !!words && words.length > 1;
-  const onScreen = useInView(elementRef as React.RefObject<Element>, { amount: 0.1 });
-  const [phase, setPhase] = useState<Phase>("start");
-  const [wordIndex, setWordIndex] = useState(0);
-  const [count, setCount] = useState(0);
 
   useEffect(() => {
     if (!rotating || !words || !onScreen) return;
     const word = words[wordIndex];
     let wait = duration;
     let next: () => void;
-    if (phase === "start") {
-      wait = delay;
-      next = () => setPhase("typing");
-    } else if (phase === "typing") {
+    if (phase === "typing") {
       next = count < word.length ? () => setCount(count + 1) : () => setPhase("holding");
       if (count >= word.length) wait = 0;
     } else if (phase === "holding") {
@@ -87,7 +102,7 @@ export function TypingAnimation({
     }
     const timer = window.setTimeout(next, wait);
     return () => window.clearTimeout(timer);
-  }, [rotating, words, onScreen, phase, wordIndex, count, duration, delay, pauseDelay, deleteSpeed]);
+  }, [rotating, words, onScreen, phase, wordIndex, count, duration, pauseDelay, deleteSpeed]);
 
   useEffect(() => {
     if (rotating) return;
@@ -96,14 +111,11 @@ export function TypingAnimation({
       setDisplayedCount(children.length);
       return;
     }
-    if (!shouldStart) return;
+    if (!hasBeenInView) return;
 
-    const startTimeout = window.setTimeout(() => {
-      setStarted(true);
-    }, delay);
-
+    const startTimeout = window.setTimeout(() => setStarted(true), delay);
     return () => window.clearTimeout(startTimeout);
-  }, [children.length, delay, reducedMotion, rotating, shouldStart]);
+  }, [children.length, delay, reducedMotion, rotating, hasBeenInView]);
 
   useEffect(() => {
     if (rotating || reducedMotion || !started) return;
@@ -124,14 +136,11 @@ export function TypingAnimation({
 
   const visibleText = rotating && words ? words[wordIndex].slice(0, count) : children.slice(0, displayedCount);
   const isComplete = rotating ? phase === "holding" : displayedCount >= children.length;
-  const MotionComponent = useMemo(
-    () => motion.create(as) as TypingMotionComponent,
-    [as]
-  );
+  const Tag = as;
 
   return (
-    <MotionComponent
-      ref={elementRef}
+    <Tag
+      ref={elementRef as never}
       className={cn("inline-block", className)}
       {...props}
     >
@@ -148,6 +157,6 @@ export function TypingAnimation({
           />
         )}
       </span>
-    </MotionComponent>
+    </Tag>
   );
 }

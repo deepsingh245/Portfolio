@@ -14,6 +14,8 @@ interface ModalProps {
   scrollable?: boolean;
   /** Fills the whole viewport instead of showing a centred box. */
   fullscreen?: boolean;
+  /** Render the default floating close button (disable when a dialog supplies its own inline close control). */
+  showCloseButton?: boolean;
 }
 
 export const Modal = ({
@@ -25,6 +27,7 @@ export const Modal = ({
   initialFocusRef,
   scrollable = true,
   fullscreen = false,
+  showCloseButton = true,
 }: ModalProps) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -131,15 +134,17 @@ export const Modal = ({
             )}
             onClick={(event) => event.stopPropagation()}
           >
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onClose}
-              className="absolute right-2 top-2 z-10 flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:right-4 sm:top-4"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-              <span className="sr-only">Close</span>
-            </button>
+            {showCloseButton && (
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={onClose}
+                className="absolute right-2 top-2 z-10 flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:right-4 sm:top-4"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+                <span className="sr-only">Close</span>
+              </button>
+            )}
             {children}
           </motion.div>
         </div>

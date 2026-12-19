@@ -84,7 +84,9 @@ export const PortraitOrbit = ({ src, alt }: PortraitOrbitProps) => {
             src={src}
             width={300}
             height={300}
+            loading="eager"
             decoding="async"
+            {...({ fetchpriority: "high" } as Record<string, string>)}
             alt={alt}
             className="h-full w-full rounded-full object-cover"
           />

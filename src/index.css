@@ -3,6 +3,14 @@
 @plugin "tailwindcss-animate";
 @import "tw-animate-css";
 
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -57,25 +65,7 @@
     opacity: 0;
     }
   }
-  --animate-marquee: marquee var(--duration) infinite linear;
-  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite
-;
-  @keyframes marquee {
-  from {
-    transform: translateX(0);}
-  to {
-    transform: translateX(calc(-100% - var(--gap)));}}
-  @keyframes marquee-vertical {
-  from {
-    transform: translateY(0);}
-  to {
-    transform: translateY(calc(-100% - var(--gap)));}}
-  --animate-grid: grid 15s linear infinite;
-  @keyframes grid {
-  0% {
-    transform: translateY(-50%);}
-  100% {
-    transform: translateY(0);}}}
+}
 
 @layer base {
   * {
@@ -150,7 +140,7 @@
 }
 
 @keyframes hero-portrait-in {
-  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+  from { opacity: 0.99; transform: translateY(8px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -193,7 +183,7 @@
     animation: hero-support-in 700ms var(--studio-ease) both;
     animation-delay: var(--motion-delay, 0ms);
   }
-  .hero-portrait-enter { animation: hero-portrait-in 850ms var(--studio-ease) 240ms both; }
+  .hero-portrait-enter { animation: hero-portrait-in 420ms var(--studio-ease) both; }
 
   [data-reveal-order="1"] { --motion-delay: 80ms; }
   [data-reveal-order="2"] { --motion-delay: 160ms; }
@@ -301,14 +291,6 @@
 ::view-transition-old(root), ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
-}
-
-.michroma{
-  font-family: 'Michroma', sans-serif;
-}
-.michroma,
-.michroma * {
-  font-family: 'Michroma', sans-serif !important;
 }
 
 .inter{

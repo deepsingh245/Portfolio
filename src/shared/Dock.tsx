@@ -1,9 +1,8 @@
 import { BriefcaseBusiness, FileDown, FolderKanban, HomeIcon, MailIcon, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import GitHubIcon from "@/assets/icons/GithubIcon";
 import LinkedInIcon from "@/assets/icons/LinkedInIcon";
 import XIcon from "@/assets/icons/XIcon";
-import { CommandPalette, useCommandPaletteShortcut } from "@/components/CommandPalette";
 import { Dock, DockIcon } from "@/components/magicui/dock";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -11,6 +10,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { portfolioKnowledge } from "@/data/profile";
 import { prepareHoverSound } from "@/lib/audio";
 import { cn } from "@/lib/utils";
+
+const CommandPalette = lazy(() =>
+  import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette }))
+);
+
+const isEditingField = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || Boolean(target.closest("input, textarea, select, [role='textbox']")));
 
 const navItems = [
   { href: "#top", id: "top", icon: HomeIcon, label: "Home", mobile: true },
@@ -32,7 +39,17 @@ const trackedSections = ["top", "about", "experience", "projects", "achievements
 const DockLayout = () => {
   const [activeSection, setActiveSection] = useState("top");
   const [paletteOpen, setPaletteOpen] = useState(false);
-  useCommandPaletteShortcut(() => setPaletteOpen(true));
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" && !isEditingField(event.target)) {
+        event.preventDefault();
+        setPaletteOpen(true);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   useEffect(() => {
     prepareHoverSound();
@@ -119,7 +136,11 @@ const DockLayout = () => {
           </Dock>
         </TooltipProvider>
       </nav>
-      <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 };

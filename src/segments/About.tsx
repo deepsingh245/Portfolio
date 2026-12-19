@@ -1,4 +1,4 @@
-import { forwardRef, useRef } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { AnimatedBeam } from "@/components/magicui/animated-beam";
 import { ClipboardList, Code, PenTool, Rocket, Search, ShieldCheck, type LucideIcon } from "lucide-react";
@@ -44,6 +44,8 @@ const ProcessFlow = () => {
   const { theme } = useTheme();
   const reduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [showBeams, setShowBeams] = useState(false);
+  const [beamsVisible, setBeamsVisible] = useState(false);
   const iconRefs = {
     rd: useRef<HTMLDivElement>(null),
     plan: useRef<HTMLDivElement>(null),
@@ -52,6 +54,26 @@ const ProcessFlow = () => {
     test: useRef<HTMLDivElement>(null),
     deploy: useRef<HTMLDivElement>(null),
   };
+
+  // Mount the 6 AnimatedBeam SVGs only on md+ viewports so mobile pays zero reflow or SVG gradient cost.
+  useEffect(() => {
+    const mq = window.matchMedia?.("(min-width: 768px)");
+    if (!mq) return;
+    const sync = () => setShowBeams(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (!showBeams || !containerRef.current || typeof window.IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setBeamsVisible(entry.isIntersecting),
+      { rootMargin: "120px 0px" }
+    );
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, [showBeams]);
 
   const dark = theme === "dark";
   const accent = dark ? "#8fb0d0" : "#2563eb";
@@ -92,15 +114,17 @@ const ProcessFlow = () => {
       ))}
       </ol>
 
-      <div aria-hidden="true" className="pointer-events-none hidden md:block">
-        <AnimatedBeam {...forward} fromRef={iconRefs.rd} toRef={iconRefs.plan} startXOffset={ICON_EDGE} endXOffset={-ICON_EDGE} arrow delay={0} />
-        <AnimatedBeam {...forward} fromRef={iconRefs.plan} toRef={iconRefs.design} startXOffset={ICON_EDGE} endXOffset={-ICON_EDGE} arrow delay={0.6} />
-        <AnimatedBeam {...forward} fromRef={iconRefs.design} toRef={iconRefs.code} startXOffset={ICON_EDGE} endXOffset={ICON_EDGE} semicircle delay={1.2} />
-        {/* Code and Test feed each other: one curve bows down (code, then test) and one bows up (fix, then test again). */}
-        <AnimatedBeam {...back} fromRef={iconRefs.code} toRef={iconRefs.test} startXOffset={-ICON_EDGE} endXOffset={ICON_EDGE} startYOffset={6} endYOffset={6} curvature={-36} reverse arrow delay={1.8} />
-        <AnimatedBeam {...forward} fromRef={iconRefs.test} toRef={iconRefs.code} startXOffset={ICON_EDGE} endXOffset={-ICON_EDGE} startYOffset={-6} endYOffset={-6} curvature={36} arrow label="fix" delay={3} />
-        <AnimatedBeam {...back} fromRef={iconRefs.test} toRef={iconRefs.deploy} startXOffset={-ICON_EDGE} endXOffset={ICON_EDGE} reverse arrow delay={2.4} />
-      </div>
+      {showBeams && beamsVisible && (
+        <div aria-hidden="true" className="pointer-events-none hidden md:block">
+          <AnimatedBeam {...forward} repeat={reduceMotion ? 0 : Infinity} fromRef={iconRefs.rd} toRef={iconRefs.plan} startXOffset={ICON_EDGE} endXOffset={-ICON_EDGE} arrow delay={0} />
+          <AnimatedBeam {...forward} repeat={reduceMotion ? 0 : Infinity} fromRef={iconRefs.plan} toRef={iconRefs.design} startXOffset={ICON_EDGE} endXOffset={-ICON_EDGE} arrow delay={0.6} />
+          <AnimatedBeam {...forward} repeat={reduceMotion ? 0 : Infinity} fromRef={iconRefs.design} toRef={iconRefs.code} startXOffset={ICON_EDGE} endXOffset={ICON_EDGE} semicircle delay={1.2} />
+          {/* Code and Test feed each other: one curve bows down (code, then test) and one bows up (fix, then test again). */}
+          <AnimatedBeam {...back} repeat={reduceMotion ? 0 : Infinity} fromRef={iconRefs.code} toRef={iconRefs.test} startXOffset={-ICON_EDGE} endXOffset={ICON_EDGE} startYOffset={6} endYOffset={6} curvature={-36} reverse arrow delay={1.8} />
+          <AnimatedBeam {...forward} repeat={reduceMotion ? 0 : Infinity} fromRef={iconRefs.test} toRef={iconRefs.code} startXOffset={ICON_EDGE} endXOffset={-ICON_EDGE} startYOffset={-6} endYOffset={-6} curvature={36} arrow label="fix" delay={3} />
+          <AnimatedBeam {...back} repeat={reduceMotion ? 0 : Infinity} fromRef={iconRefs.test} toRef={iconRefs.deploy} startXOffset={-ICON_EDGE} endXOffset={ICON_EDGE} reverse arrow delay={2.4} />
+        </div>
+      )}
     </div>
   );
 };

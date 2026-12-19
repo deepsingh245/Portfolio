@@ -48,6 +48,9 @@ export const ImageCarousel = ({ images, alt, className }: ImageCarouselProps) =>
               {slides ? (
                 <img
                   loading="lazy"
+                  decoding="async"
+                  width={1200}
+                  height={675}
                   src={slides[i]}
                   alt={`${alt} screenshot ${i + 1}`}
                   className="h-full w-full object-contain"

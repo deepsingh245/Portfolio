@@ -11,6 +11,8 @@ export const ProjectCover = ({ src, alt, fade = mediaFade }: { src: string; alt:
     <img
       loading="lazy"
       decoding="async"
+      width={640}
+      height={360}
       src={src}
       alt={`${alt} interface preview`}
       className="h-full w-full object-cover object-top"

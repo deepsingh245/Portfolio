@@ -7,12 +7,12 @@ import { AmbientLight, usePointerLight } from "@/components/magicui/ambient-ligh
 import { portfolioKnowledge } from "@/data/profile";
 import { CaseStudyShowcase } from "@/components/experience/CaseStudyShowcase";
 import type { ExperienceEntry, ExperienceProject } from "@/types/profile";
-import coreHrmsDashboard from "@/assets/images/core-hrms-dashboard.png";
-import coreHrmsCandidateLifecycle from "@/assets/images/core-hrms-candidate-lifecycle.png";
-import coreHrmsAiEvaluation from "@/assets/images/core-hrms-ai-evaluation.png";
-import ldgersLanding from "@/assets/images/ldgers-landing-optimized.jpg";
-import onTheSpotHero from "@/assets/images/onthespot-hero-optimized.jpg";
-import onTheSpotStackPlan from "@/assets/images/onthespot-stack-plan-optimized.jpg";
+import coreHrmsDashboard from "@/assets/images/core-hrms-dashboard.webp";
+import coreHrmsCandidateLifecycle from "@/assets/images/core-hrms-candidate-lifecycle.webp";
+import coreHrmsAiEvaluation from "@/assets/images/core-hrms-ai-evaluation.webp";
+import ldgersLanding from "@/assets/images/ldgers-landing-optimized.webp";
+import onTheSpotHero from "@/assets/images/onthespot-hero-optimized.webp";
+import onTheSpotStackPlan from "@/assets/images/onthespot-stack-plan-optimized.webp";
 
 const [currentRole, ...previousRoles] = portfolioKnowledge.experience;
 

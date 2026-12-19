@@ -9,6 +9,8 @@ export interface ProjectImage {
   label: string;
   /** "phone" frames a portrait mobile screenshot instead of cropping it. */
   variant?: "screen" | "phone";
+  width?: number;
+  height?: number;
 }
 
 export interface Project {

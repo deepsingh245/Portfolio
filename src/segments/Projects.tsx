@@ -1,8 +1,8 @@
 import NPMIcon from "@/assets/icons/NPMIcon";
-import billetyDashboard from "@/assets/images/billety-dashboard.png";
-import cssGridPlaygroundImage from "@/assets/images/css-playground.png";
-import hukumnamaScreenshot from "@/assets/images/hukumnama-screenshot.png";
-import npmImage from "@/assets/images/npm-image.png";
+import billetyDashboard from "@/assets/images/billety-dashboard.webp";
+import cssGridPlaygroundImage from "@/assets/images/css-playground.webp";
+import hukumnamaScreenshot from "@/assets/images/hukumnama-screenshot.webp";
+import npmImage from "@/assets/images/npm-image.webp";
 import attendifyFaceDetection from "@/assets/images/projects/attendify-face-detection.webp";
 import attendifyStudentProfile from "@/assets/images/projects/attendify-student-profile.webp";
 import attendifyTeacherProfile from "@/assets/images/projects/attendify-teacher-profile.webp";
@@ -51,27 +51,27 @@ const deviceMap: Partial<Record<ProfileProject["visual"], Project["device"]>> = 
 // Several screenshots turn a card into a carousel; one keeps it a plain cover image.
 const projectGallery: Record<ProfileProject["visual"], ProjectImage[]> = {
   kryvex: [
-    { src: kryvexVault, label: "Vault" },
-    { src: kryvexMobile, label: "Mobile", variant: "phone" },
-    { src: kryvexVaultLight, label: "Light theme" },
-    { src: kryvexExtension, label: "Extension" },
+    { src: kryvexVault, label: "Vault", width: 1400, height: 875 },
+    { src: kryvexMobile, label: "Mobile", variant: "phone", width: 390, height: 844 },
+    { src: kryvexVaultLight, label: "Light theme", width: 1400, height: 875 },
+    { src: kryvexExtension, label: "Extension", width: 1280, height: 800 },
   ],
   linkedloom: [
-    { src: linkedLoomLanding, fit: linkedLoomLandingFit, label: "Landing" },
-    { src: linkedLoomOverview, fit: linkedLoomOverviewFit, label: "Overview" },
-    { src: linkedLoomStudio, fit: linkedLoomStudioFit, label: "Content Studio" },
-    { src: linkedLoomCalendar, fit: linkedLoomCalendarFit, label: "Calendar" },
+    { src: linkedLoomLanding, fit: linkedLoomLandingFit, label: "Landing", width: 1024, height: 597 },
+    { src: linkedLoomOverview, fit: linkedLoomOverviewFit, label: "Overview", width: 1024, height: 597 },
+    { src: linkedLoomStudio, fit: linkedLoomStudioFit, label: "Content Studio", width: 1024, height: 597 },
+    { src: linkedLoomCalendar, fit: linkedLoomCalendarFit, label: "Calendar", width: 1024, height: 597 },
   ],
   attendify: [
-    { src: attendifyFaceDetection, fit: attendifyFaceDetectionFit, label: "Face detection" },
-    { src: attendifyStudentProfile, fit: attendifyStudentProfileFit, label: "Student profile" },
-    { src: attendifyTeacherProfile, fit: attendifyTeacherProfileFit, label: "Teacher profile" },
+    { src: attendifyFaceDetection, fit: attendifyFaceDetectionFit, label: "Face detection", width: 1024, height: 597 },
+    { src: attendifyStudentProfile, fit: attendifyStudentProfileFit, label: "Student profile", width: 1024, height: 597 },
+    { src: attendifyTeacherProfile, fit: attendifyTeacherProfileFit, label: "Teacher profile", width: 1024, height: 597 },
   ],
-  monwin: [{ src: monWinSystemMonitor, label: "Overlay and settings" }],
-  billety: [{ src: billetyDashboard, label: "Dashboard" }],
-  "client-trace": [{ src: npmImage, label: "NPM package" }],
-  "css-grid-playground": [{ src: cssGridPlaygroundImage, label: "Playground" }],
-  hukumnama: [{ src: hukumnamaScreenshot, label: "Daily Hukumnama" }],
+  monwin: [{ src: monWinSystemMonitor, label: "Overlay and settings", width: 787, height: 819 }],
+  billety: [{ src: billetyDashboard, label: "Dashboard", width: 1200, height: 586 }],
+  "client-trace": [{ src: npmImage, label: "NPM package", width: 699, height: 396 }],
+  "css-grid-playground": [{ src: cssGridPlaygroundImage, label: "Playground", width: 502, height: 277 }],
+  hukumnama: [{ src: hukumnamaScreenshot, label: "Daily Hukumnama", width: 1024, height: 541 }],
 };
 
 // Featured cards that draw their own live preview instead of showing screenshots.

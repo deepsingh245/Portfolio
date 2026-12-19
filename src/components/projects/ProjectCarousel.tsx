@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "motion/react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
@@ -14,7 +14,20 @@ export const useProjectCarousel = (count: number, autoplayMs: number) => {
   const [selected, setSelected] = useState(0);
   const [paused, setPaused] = useState(false);
   const [interacted, setInteracted] = useState(false);
+  const [inView, setInView] = useState(false);
+  const containerRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion() === true;
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof window.IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const onSelect = useCallback(() => {
     if (emblaApi) setSelected(emblaApi.selectedScrollSnap());
@@ -32,10 +45,10 @@ export const useProjectCarousel = (count: number, autoplayMs: number) => {
   }, [emblaApi, onSelect]);
 
   useEffect(() => {
-    if (!emblaApi || count < 2 || reducedMotion || paused || interacted) return;
+    if (!emblaApi || count < 2 || reducedMotion || paused || interacted || !inView) return;
     const timer = window.setInterval(() => emblaApi.scrollNext(), autoplayMs);
     return () => window.clearInterval(timer);
-  }, [emblaApi, count, reducedMotion, paused, interacted, autoplayMs]);
+  }, [emblaApi, count, reducedMotion, paused, interacted, inView, autoplayMs]);
 
   const step = (direction: "prev" | "next") => {
     setInteracted(true);
@@ -44,6 +57,7 @@ export const useProjectCarousel = (count: number, autoplayMs: number) => {
   };
 
   const pauseProps = {
+    ref: containerRef,
     onMouseEnter: () => setPaused(true),
     onMouseLeave: () => setPaused(false),
     onFocus: () => setPaused(true),
@@ -68,6 +82,8 @@ export const CarouselSlides = ({ emblaRef, images, alt }: SlidesProps) => (
           <img
             loading="lazy"
             decoding="async"
+            width={image.width ?? (image.variant === "phone" ? 390 : 1200)}
+            height={image.height ?? (image.variant === "phone" ? 844 : 700)}
             src={image.fit ?? image.src}
             alt={`${alt} ${image.label} screenshot`}
             className="size-full object-cover object-top"

@@ -91,12 +91,25 @@ export const MonWinPreview = () => {
   const reducedMotion = useReducedMotion() === true;
   const frameRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.8);
+  const [visible, setVisible] = useState(false);
   const [cpu, setCpu] = useState(() => seed(52, 12));
   const [ram, setRam] = useState(() => seed(64, 1.5));
   const [gpu, setGpu] = useState(() => seed(3, 2));
   const [disk, setDisk] = useState(() => seed(2, 2));
 
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || typeof window.IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "200px 0px", threshold: 0.05 }
+    );
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
   useLayoutEffect(() => {
+    if (!visible) return;
     const frame = frameRef.current;
     if (!frame) return;
     const fit = () => {
@@ -108,19 +121,20 @@ export const MonWinPreview = () => {
     const observer = new ResizeObserver(fit);
     observer.observe(frame);
     return () => observer.disconnect();
-  }, []);
+  }, [visible]);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || !visible) return;
     const push = (values: number[], next: number) => [...values.slice(1), clamp(next, 0, 100)];
     const timer = window.setInterval(() => {
+      if (document.hidden) return;
       setCpu((values) => push(values, values[values.length - 1] + (Math.random() - 0.5) * 22));
       setRam((values) => push(values, values[values.length - 1] + (Math.random() - 0.5) * 1.6));
       setGpu((values) => push(values, 1 + Math.random() * 5));
       setDisk((values) => push(values, Math.random() < 0.25 ? 4 + Math.random() * 14 : Math.random() * 3));
     }, 1100);
     return () => window.clearInterval(timer);
-  }, [reducedMotion]);
+  }, [reducedMotion, visible]);
 
   const cpuNow = Math.round(cpu[cpu.length - 1]);
   const ramNow = Math.round(ram[ram.length - 1]);

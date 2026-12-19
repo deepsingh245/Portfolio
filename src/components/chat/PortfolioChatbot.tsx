@@ -47,9 +47,9 @@ const VOICE_STORAGE_KEY = "chatbot-voice";
 
 const starterQuestions = portfolioKnowledge.faqSeeds.slice(0, 4);
 
-const PortfolioChatbot = () => {
+const PortfolioChatbot = ({ defaultOpen = false }: { defaultOpen?: boolean } = {}) => {
   const reducedMotion = useReducedMotion() === true;
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
